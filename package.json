@@ -1,0 +1,16 @@
+{
+  "name": "ripyu",
+  "version": "0.0.1",
+  "private": true,
+  "description": "BNB Chain payout agent whose every network request goes through the Nym mixnet, with a fail-closed egress guard.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "spike": "node scripts/spike.js"
+  },
+  "dependencies": {
+    "@nymproject/mix-fetch": "3.1.2"
+  }
+}
