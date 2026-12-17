@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { generatePrivateKey } from 'viem/accounts';
 import { verifyLedger, readLedger } from '../src/guard/ledger.js';
 
@@ -15,8 +15,8 @@ const KEY = generatePrivateKey();
 
 function runAgent(cwd, extra = [], env = {}, mode = 'enforce') {
   const r = spawnSync(process.execPath, [
-    '--import', path.join(ROOT, 'src/guard/register.js'),
-    '--import', path.join(ROOT, 'test/fixtures/tunnel-hook.js'),
+    '--import', pathToFileURL(path.join(ROOT, 'src/guard/register.js')).href,
+    '--import', pathToFileURL(path.join(ROOT, 'test/fixtures/tunnel-hook.js')).href,
     path.join(ROOT, 'src/agent/run.js'),
     `--ripyu-guard=${mode}`, '--ripyu-profile=agent', '--ripyu-ledger=ledger/agent.jsonl',
     `--ripyu-manifest=${path.join(ROOT, 'ripyu.flows.json')}`,

@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const REGISTER = path.join(ROOT, 'src/guard/register.js');
+/** --import takes a URL or a specifier: a bare Windows path (C:\...) is read as scheme "c:". */
+export const REGISTER_URL = pathToFileURL(REGISTER).href;
 export const tmpdir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ripyu-test-'));
 
 /** Clean environment: no proxies, no inherited RIPYU_* settings. */
@@ -33,7 +35,7 @@ export function runGuarded(code, { mode = 'enforce', profile = 'agent', manifest
   }
   const script = path.join(dir, 'main.mjs');
   fs.writeFileSync(script, code);
-  const r = spawnSync(process.execPath, ['--import', REGISTER, script], { cwd: ROOT, env, encoding: 'utf8', timeout });
+  const r = spawnSync(process.execPath, ['--import', REGISTER_URL, script], { cwd: ROOT, env, encoding: 'utf8', timeout });
   const ledger = fs.existsSync(ledgerPath) ? fs.readFileSync(ledgerPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, ledger, ledgerPath };
 }

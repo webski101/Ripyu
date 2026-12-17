@@ -5,7 +5,7 @@
 | 0. Spike | **PASSED** 2026-12-17 on the developer's Windows machine (`report/phase0-spike.json`) |
 | 1. Ledger, manifest, guard (observe) | **PASSED** 2026-12-17 (`ledger/observe.jsonl`, `report/observed-flows.json`) |
 | 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
-| 3. Payout agent on BSC testnet | **BUILT, awaiting the testnet run**: 74/74 tests pass; acceptance needs tBNB in the agent wallet and a run on the developer's machine |
+| 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4–7 | not started |
 
 ## Phase 3: Payout agent on BSC testnet
@@ -60,15 +60,49 @@
 - mix-fetch 3.1.2 forwards only `method`, `headers`, `body` and `redirect` (README and `dist/request.js`),
   so `redirect: 'error'` on RPC posts is honoured.
 
-### Acceptance (to run on the developer's machine)
-Needs about 0.0064 tBNB (payouts $2.75 + a gas bound) in `0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853`.
+### Acceptance: PASSED (developer's Windows machine, Node v24.14.1, 2026-12-17 14:46 UTC)
+`npm run agent:dry`: tunnel 10727.1 ms, exit 185.100.86.122, every check passed, 4 payouts signed and
+hashed, nothing sent, nothing journaled. `npm run agent`: tunnel 10420.7 ms, exit 89.145.161.207,
+price $434.70455426 (feed age 706 s, limit 3600 s), balance 0.1 tBNB, budget 0.00637613570078956 tBNB.
+
+| Payout | Amount | Tx | Block |
+|---|---|---|---|
+| BNB $0.50 → 0x4B7d…EE73 | 0.001150206491052647 BNB | [0x86d19eba…](https://testnet.bscscan.com/tx/0x86d19eba3cc7305df8a041f02c5ebb38664683ec67195003329ae4b5baf8943d) | 149020602 |
+| BNB $0.75 → 0xa981…078D | 0.001725309736578971 BNB | [0x2c8a8972…](https://testnet.bscscan.com/tx/0x2c8a8972323618a256f4baa4f31393c7a47fffb2a28b359f0b9e22edab5a035a) | 149020643 |
+| BNB $1.00 → 0x2399…8f42 | 0.002300412982105295 BNB | [0x51261680…](https://testnet.bscscan.com/tx/0x51261680211ca5f4123b55fdaba79adb3cefd6af5115b6bed0704d5171dbe7a0) | 149020702 |
+| wrap (deposit) | 0.001150206491052647 BNB → WBNB | [0x58c4cf5c…](https://testnet.bscscan.com/tx/0x58c4cf5cd157d5045c99def445445f13a23ff66cbd61e3ea7cff09ea644ed296) | 149020719 |
+| WBNB $0.50 → 0x1eE9…5898 | 0.001150206491052647 WBNB | [0xc69225cd…](https://testnet.bscscan.com/tx/0xc69225cd5895eaafc84783911738d1ef88f2dc588a264b88717a46fd16510301) | 149020743 |
+
+Each hash was printed by the agent before it was sent, and every transaction confirmed after one broadcast.
+
 ```
-npm run agent:dry
-npm run agent
 npm run agent:flows
+ledger ledger/agent.jsonl: 57 entries, verified=true, root 4d0f7aa572643eb0c6214053405d1fd279f46dd4a520c67929dc0f07627aaf5f
+    42x  MIXNET             mixfetch  https://bsc-testnet-dataseed.bnbchain.org:443  -> bsc-testnet-rpc
+     1x  MIXNET             mixfetch  https://api.ipify.org:443                      -> echo-ipify
+     7x  CLEARNET_EXCEPTION fetch     https://validator.nymtech.net:443              -> nym-api
+     3x  CLEARNET_EXCEPTION dns       dns://validator.nymtech.net:53                 -> nym-api-dns
+     2x  CLEARNET_EXCEPTION websocket wss://gateway7.petroff-staking.space:9001      -> nym-gateway
+     2x  CLEARNET_EXCEPTION dns       dns://gateway7.petroff-staking.space:53        -> nym-gateway-dns
+undeclared flows: 0
+
 npm run verify-ledger
+OK   ledger\agent-dry.jsonl: 43 entries, root 72751da36429414c38e1c679595baa892767f8bb37a9c9d60b999d4d12a5d6a4
+OK   ledger\agent.jsonl: 57 entries, root 4d0f7aa572643eb0c6214053405d1fd279f46dd4a520c67929dc0f07627aaf5f
+OK   ledger\leaks.jsonl: 33 entries, root fcf13409b1273b91679ff7940a2457d673b6a06ca86eeb7a0e9bdd49252aa229
+OK   ledger\observe.jsonl: 23 entries, root 916e7f738c148cb4b8357cccd226e964fa29a2df1cd55bdf059fb0ebdcea63cf
+OK   state\journal-bsc-testnet.jsonl: 15 entries, root 197864c0695d49579c56de93a87ff0b4df9f1e90775bbb43c61da7bcea860307
 ```
-Pass = at least 3 payouts confirmed with explorer links, `undeclared flows: 0`, ledgers verify.
+Independent on-chain check from the cloud container, reading BSC testnet directly: all 5 receipts have
+status 1. Senders, recipients and values (the transfer amount in the calldata for WBNB) match the journal
+exactly. Payee 4 holds 1150206491052647 WBNB wei. No home IP appears in `report/`, `ledger/` or `state/`.
+
+### Open issue found in this phase (fixed, needs a re-run on Windows)
+`npm test` on Windows failed 15 tests: the test harness passed absolute paths (`C:\...`) to `--import`,
+and Node reads those as a URL with scheme `c:`. The harness now passes `file://` URLs (`REGISTER_URL`),
+and `npm test` only picks up `test/**/*.test.js` (helpers and fixtures are no longer counted as test files,
+so the total is 70). This was a test-harness bug only: `--import ./src/guard/register.js` in the npm
+scripts is relative, which is why the real runs worked. 70/70 pass on Linux; still to confirm on Windows.
 
 ## Phase 2: Enforce mode, request discipline, bypass suite
 
