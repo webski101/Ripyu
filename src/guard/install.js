@@ -22,6 +22,7 @@ import * as cpPatch from './patches/child_process.js';
 import * as workerPatch from './patches/worker_threads.js';
 import * as fetchPatch from './patches/fetch.js';
 import * as wsPatch from './patches/websocket.js';
+import * as listenPatch from './patches/listen.js';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -62,7 +63,7 @@ export function installGuard() {
     registerUrl: pathToFileURL(path.join(ROOT, 'src/guard/register.js')).href,
   });
   Object.defineProperty(globalThis, GUARD_KEY, { value: guard, writable: false, configurable: false, enumerable: false });
-  for (const p of [observer, dnsPatch, netPatch, tlsPatch, httpPatch, dgramPatch, cpPatch, workerPatch, fetchPatch, wsPatch]) p.install(guard);
+  for (const p of [observer, dnsPatch, netPatch, tlsPatch, httpPatch, dgramPatch, cpPatch, workerPatch, fetchPatch, wsPatch, listenPatch]) p.install(guard);
   // ESM named imports of built-ins (`import { connect } from 'node:net'`) are a snapshot taken when
   // the built-in was first imported, which install.js itself did above. Without this call they would
   // still point at the unpatched originals.

@@ -25,10 +25,11 @@ function fixFor(reason) {
   if (reason.startsWith('undeclared')) return 'declare the destination in ripyu.flows.json with route "mixnet" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call';
   if (reason.includes('plaintext')) return 'use https:// or wss://';
   if (reason.startsWith('identity token')) return 'remove the credential, or declare the flow identityLinked: true with a justification';
-  if (reason.includes('bypass')) return 'send this request with mixFetch from src/mixnet/tunnel.js';
   if (reason.includes('reserved for')) return 'only the named package may use this clearnet exception; app code must use mixFetch';
   if (reason.includes('child processes')) return 'do the work in-process; child processes cannot be guarded';
   if (reason.includes('UDP')) return 'Ripyu needs no UDP; DNS is resolved inside the tunnel';
+  if (reason.includes('inbound listening')) return "listen on '127.0.0.1' explicitly";
+  if (reason.includes('bypass')) return 'send this request with mixFetch from src/mixnet/tunnel.js';
   return 'see docs/THREAT_MODEL.md';
 }
 

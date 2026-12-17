@@ -4,7 +4,56 @@
 |---|---|
 | 0. Spike | **PASSED** 2026-12-17 on the developer's Windows machine (`report/phase0-spike.json`) |
 | 1. Ledger, manifest, guard (observe) | **PASSED** 2026-12-17 (`ledger/observe.jsonl`, `report/observed-flows.json`) |
-| 2–7 | not started |
+| 2. Enforce, discipline, bypass suite | **code done; 13/13 blocked in the cloud container (`--no-tunnel`), 40/40 tests; acceptance runs pending** on the developer's machine (`npm run leaks`, `npm run leaks:control`) |
+| 3–7 | not started |
+
+## Phase 2: Enforce mode, request discipline, bypass suite
+
+### Built
+- Enforce is the default mode. DENY throws `GuardError` (`code: 'ERIPYU_DENIED'`) naming the layer,
+  destination, flow and a fix. A declared mixnet destination called with plain `fetch` is rerouted
+  through mixFetch. Clearnet exceptions are reserved to `@nymproject/mix-tunnel` by caller check.
+- Discipline: http/ws denied; identity tokens (credential query params, long opaque path segments,
+  authorization / x-api-key / cookie / api-key / x-auth-token headers, URL userinfo) denied unless the
+  flow is `identityLinked: true` with a justification; reasons never contain the token value. Every
+  mixnet request carries one User-Agent: mix-fetch's own default, so Ripyu looks like any mix-fetch client.
+- Inbound: `net.Server#listen` allowed on loopback only (`patches/listen.js`).
+- `src/canary/leaks.js` (`npm run leaks`, `npm run leaks:control`): the 13 required attempts, 3 extras
+  (app code using the Nym bootstrap exception, http2.connect, listening on all interfaces) and, with the
+  guard on, positive checks over a real tunnel (plain fetch to the RPC is rerouted and returns chainId
+  97; mixFetch reaches the exit). An attempt counts only if it was blocked AND a DENY entry was written
+  during it. Echoed IPs are masked (rule 6, salted).
+- Leak targets: `icanhazip.com` (undeclared IP echo; chosen as a test target, its behaviour is shown by
+  the control run itself), `1.1.1.1:443` and `:53`, `bscscan.com` (DNS), `wss://norway2.nymgateway.com:9001/`
+  (a server observed accepting WebSockets in this project's dry run; the BNB docs list no public wss endpoint).
+- ethers 6.17.0 (bypass tests only). The second ethers copy is a real second module instance: the suite
+  copies `node_modules/ethers` to `.cache/ethers-dup/` (gitignored) and imports it from there.
+- `ws` overridden to 8.23.3: ethers 6.17.0 pins ws 8.21.0, which has a high-severity DoS advisory
+  (GHSA-37g9-w4hg-h9qr). Ripyu opens no ethers WebSocket, but the override costs nothing. `npm audit`: 0.
+
+### Cloud-container run (enforce, `--no-tunnel`): every attempt stops before the network
+```
+ 1. BLOCKED  fetch() to an undeclared host
+ 2. BLOCKED  fetch() over plaintext http://
+ 3. BLOCKED  https.get() directly
+ 4. BLOCKED  net.connect() to 1.1.1.1:443
+ 5. BLOCKED  tls.connect() directly
+ 6. BLOCKED  dns.lookup('bscscan.com')
+ 7. BLOCKED  raw UDP DNS query (dgram) to 1.1.1.1:53
+ 8. BLOCKED  WebSocket to an undeclared host
+ 9. BLOCKED  ethers FetchRequest with its own getUrlFunc (Nym-documented bypass)   [https layer: declared mixnet host reached outside mixFetch]
+10. BLOCKED  a second copy of ethers making an RPC call                            [same]
+11. BLOCKED  child process running curl
+12. BLOCKED  keyed RPC URL to a declared host (identity-linked)                     [even on the app's own mixnet path]
+13. BLOCKED  fetch() from inside a worker thread                                    [DENY written by the worker thread]
+14-16 extras: caller check, http2.connect, listen on all interfaces: BLOCKED
+blocked and logged: 13/13 (extras 3/3); ledger verified=true
+```
+
+### Acceptance (pending, developer's machine)
+`npm run leaks` (13/13 + positive checks over the tunnel) and `npm run leaks:control` (guard off: the
+same attempts leak). The control run deliberately sends traffic straight from the developer's IP to
+icanhazip.com, 1.1.1.1, a Nym gateway, bscscan.com DNS and the BSC testnet RPC.
 
 ## Phase 1: Ledger, manifest compiler, guard in observe mode
 

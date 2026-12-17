@@ -11,12 +11,18 @@
     "spike": "node scripts/spike.js",
     "init-env": "node scripts/init-env.js",
     "observe": "node --import ./src/guard/register.js scripts/observe.js --ripyu-guard=observe --ripyu-ledger=ledger/observe.jsonl && node scripts/observed-flows.js ledger/observe.jsonl",
+    "leaks": "node --import ./src/guard/register.js src/canary/leaks.js --ripyu-profile=leaks --ripyu-ledger=ledger/leaks.jsonl",
+    "leaks:control": "node --import ./src/guard/register.js src/canary/leaks.js --ripyu-guard=off",
     "observed-flows": "node scripts/observed-flows.js",
     "verify-ledger": "node scripts/verify-ledger.js",
     "test": "node --test"
   },
   "dependencies": {
     "@nymproject/mix-fetch": "3.1.2",
+    "ethers": "6.17.0",
     "viem": "2.58.14"
+  },
+  "overrides": {
+    "ws": "8.23.3"
   }
 }

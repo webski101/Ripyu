@@ -119,3 +119,15 @@ test('coverage: lower layers of an approved fetch are not re-logged; a different
   const layers = r.ledger.map((e) => `${e.layer}:${e.decision}`);
   assert.deepEqual(layers, ['fetch:CLEARNET_EXCEPTION'], `${layers} ${r.stderr}`);
 });
+
+test('inbound: listening on loopback works, on all interfaces is denied', () => {
+  const code = `import http from 'node:http';
+    const a = http.createServer(); await new Promise((r) => a.listen(0, '127.0.0.1', r)); console.log('loopback ok'); a.close();
+    try { http.createServer().listen(0); console.log('ALL-INTERFACES LISTENED'); } catch (e) { console.log('all:' + e.code); }
+    try { http.createServer().listen({ port: 0, host: '0.0.0.0' }); console.log('0.0.0.0 LISTENED'); } catch (e) { console.log('zero:' + e.code); }`;
+  const r = runGuarded(code);
+  assert.match(r.stdout, /loopback ok/);
+  assert.match(r.stdout, /all:ERIPYU_DENIED/);
+  assert.match(r.stdout, /zero:ERIPYU_DENIED/);
+  assert.equal(r.ledger.filter((e) => e.layer === 'listen' && e.decision === 'DENY').length, 2);
+});
