@@ -1,0 +1,82 @@
+{
+  "startedAt": "2026-12-17T14:12:17.539Z",
+  "node": "v24.14.1",
+  "mode": "observe",
+  "profile": "agent",
+  "steps": {
+    "tunnel.setup": {
+      "ok": true,
+      "ms": 12889.8,
+      "setupMs": 12889.3,
+      "startedAt": "2026-12-17T14:12:17.541Z",
+      "opts": {
+        "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+        "disableCoverTraffic": false,
+        "disablePoissonTraffic": false
+      }
+    },
+    "mixnet.echo.ipify": {
+      "ok": true,
+      "ms": 7872.1,
+      "exitIp": "185.186.77.249"
+    },
+    "rpc.eth_chainId": {
+      "ok": true,
+      "ms": 11007.2,
+      "chainId": 97
+    },
+    "rpc.eth_blockNumber": {
+      "ok": true,
+      "ms": 699.2,
+      "block": "149016222"
+    },
+    "feed.verify": {
+      "ok": true,
+      "ms": 3630.9,
+      "description": "BNB / USD",
+      "decimals": 8
+    },
+    "feed.latestRoundData": {
+      "ok": true,
+      "ms": 787.6,
+      "roundId": "36893488147419197590",
+      "answer": "43745039991",
+      "decimals": 8,
+      "usd": 437.45039991,
+      "updatedAt": 1797515986,
+      "ageSec": 787
+    },
+    "rpc.eth_gasPrice": {
+      "ok": true,
+      "ms": 701.8,
+      "gasPriceWei": "100000000"
+    },
+    "rpc.eth_getBalance": {
+      "ok": true,
+      "ms": 887.4,
+      "address": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+      "wei": "0"
+    },
+    "rpc.eth_getTransactionCount": {
+      "ok": true,
+      "ms": 574.6,
+      "address": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+      "nonce": 0
+    }
+  },
+  "tunnel": {
+    "setupMs": 12889.3,
+    "startedAt": "2026-12-17T14:12:17.541Z",
+    "opts": {
+      "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+      "disableCoverTraffic": false,
+      "disablePoissonTraffic": false
+    }
+  },
+  "finishedAt": "2026-12-17T14:12:56.633Z",
+  "ledgerDecisions": {
+    "MIXNET": 9,
+    "CLEARNET_EXCEPTION": 14,
+    "DENY": 0
+  }
+}
