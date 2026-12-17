@@ -13,6 +13,12 @@ export const BSC_TESTNET = Object.freeze({
     // Checked on-chain 2026-12-17: description() = "BNB / USD", decimals() = 8.
     bnbUsd: Object.freeze({ address: '0x2514895c72f50D8bd4B4F9b1110F0D6bD2c97526', description: 'BNB / USD', decimals: 8, heartbeatSec: 3600 }),
   }),
+  tokens: Object.freeze({
+    // Chainlink CCIP directory, BSC testnet page, fee token "WBNB". Checked on-chain 2026-12-17:
+    // name() = "Wrapped BNB", symbol() = "WBNB", decimals() = 18, bytecode has deposit() and transfer().
+    // A WBNB payout wraps tBNB 1:1 (deposit), then transfers it: no swap, no price impact.
+    WBNB: Object.freeze({ address: '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', name: 'Wrapped BNB', symbol: 'WBNB', decimals: 18, wrapsNative: true }),
+  }),
 });
 
 export const NYM = Object.freeze({

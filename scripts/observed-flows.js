@@ -1,12 +1,13 @@
 // Summarise a ledger into report/observed-flows.json: every distinct destination seen, which
 // manifest flow it maps to, and what the guard decided. Exits 1 if anything is undeclared.
 //
-//   node scripts/observed-flows.js [ledger/observe.jsonl]
+//   node scripts/observed-flows.js [ledger/observe.jsonl] [report/observed-flows.json]
 import fs from 'node:fs';
 import { readLedger, verifyLedger } from '../src/guard/ledger.js';
 import { compileManifest } from '../src/guard/compile.js';
 
 const file = process.argv[2] ?? 'ledger/observe.jsonl';
+const outFile = process.argv[3] ?? 'report/observed-flows.json';
 const v = verifyLedger(file);
 const compiled = compileManifest(JSON.parse(fs.readFileSync('ripyu.flows.json', 'utf8')));
 const entries = readLedger(file);
@@ -33,7 +34,7 @@ const result = {
   deniedDecisions: denied.length,
 };
 fs.mkdirSync('report', { recursive: true });
-fs.writeFileSync('report/observed-flows.json', `${JSON.stringify(result, null, 2)}\n`);
+fs.writeFileSync(outFile, `${JSON.stringify(result, null, 2)}\n`);
 
 console.log(`ledger ${file}: ${v.entries} entries, verified=${v.ok}, root ${v.rootHash}`);
 for (const g of observed) console.log(`  ${String(g.count).padStart(4)}x  ${g.decision.padEnd(18)} ${g.layer.padEnd(9)} ${`${g.scheme}://${g.host}:${g.port}`.padEnd(52)} -> ${g.flowId ?? 'UNDECLARED'}${g.decision === 'DENY' ? `  (${g.reason})` : ''}`);

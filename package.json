@@ -13,6 +13,9 @@
     "observe": "node --import ./src/guard/register.js scripts/observe.js --ripyu-guard=observe --ripyu-ledger=ledger/observe.jsonl && node scripts/observed-flows.js ledger/observe.jsonl",
     "leaks": "node --import ./src/guard/register.js src/canary/leaks.js --ripyu-profile=leaks --ripyu-ledger=ledger/leaks.jsonl",
     "leaks:control": "node --import ./src/guard/register.js src/canary/leaks.js --ripyu-guard=off",
+    "agent": "node --import ./src/guard/register.js src/agent/run.js --ripyu-guard=enforce --ripyu-profile=agent --ripyu-ledger=ledger/agent.jsonl",
+    "agent:dry": "node --import ./src/guard/register.js src/agent/run.js --dry-run --ripyu-guard=enforce --ripyu-profile=agent --ripyu-ledger=ledger/agent-dry.jsonl",
+    "agent:flows": "node scripts/observed-flows.js ledger/agent.jsonl report/observed-flows-agent.json",
     "observed-flows": "node scripts/observed-flows.js",
     "verify-ledger": "node scripts/verify-ledger.js",
     "test": "node --test"

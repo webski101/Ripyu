@@ -1,0 +1,6 @@
+[
+  { "label": "demo-payee-1", "address": "0x4B7d33F41817224832a212bB8042F548C40dEE73", "usd": 0.5, "maxUsd": 1.5 },
+  { "label": "demo-payee-2", "address": "0xa9818B94B4d90640474f709197cf7BD0991D078D", "usd": 0.75, "maxUsd": 1.5 },
+  { "label": "demo-payee-3", "address": "0x2399c78D4aC25d71Fda3effe9ccD9c88f69f8a42", "usd": 1, "maxUsd": 1.5 },
+  { "label": "demo-payee-4", "address": "0x1eE9d3cF36C96154d9C199A072732a53157C5898", "usd": 0.5, "maxUsd": 1.5, "token": "WBNB" }
+]

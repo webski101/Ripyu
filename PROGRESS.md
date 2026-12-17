@@ -5,7 +5,70 @@
 | 0. Spike | **PASSED** 2026-12-17 on the developer's Windows machine (`report/phase0-spike.json`) |
 | 1. Ledger, manifest, guard (observe) | **PASSED** 2026-12-17 (`ledger/observe.jsonl`, `report/observed-flows.json`) |
 | 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
-| 3–7 | not started |
+| 3. Payout agent on BSC testnet | **BUILT, awaiting the testnet run**: 74/74 tests pass; acceptance needs tBNB in the agent wallet and a run on the developer's machine |
+| 4–7 | not started |
+
+## Phase 3: Payout agent on BSC testnet
+
+### Built
+- `ripyu.policy.json`: network `bsc-testnet` (anything else is refused), daily cap $5, price staleness
+  limit 3600 s (checked against the feed heartbeat at load), price-move limit 5%, breaker at 3
+  consecutive RPC failures, gas price cap 5 gwei, address allowlist.
+- `payees.json`: `{address, usd, maxUsd, token?, label?}`. Four demo payees ($0.50, $0.75, $1.00 in BNB;
+  $0.50 in WBNB) at fresh addresses whose keys were discarded at creation (testnet funds sent there are gone).
+- `src/agent/policy.js`: validation, then the plan: allowlist, one payout per payee and token per UTC day
+  (a re-run never pays twice), per-payee cap (`maxUsd`, per day), daily cap. USD to wei is exact integer
+  arithmetic: `wei = usd_micro * 10^(18+8) / (answer * 10^6)`, rounded down.
+- `src/chain/rpc.js`: JSON-RPC over the guarded mixFetch. Reads time out after 60 s. `send` is never
+  aborted: it stops waiting and the request runs on (mix-fetch's README: an aborted request "runs to
+  completion" inside the tunnel anyway); before exit the agent waits up to 120 s for sends in flight.
+  Circuit breaker: trips on 3 consecutive transport failures or a price move above 5% between reads,
+  and stays open for the run.
+- `src/agent/journal.js` + `src/chain/payout.js`: the idempotent sender.
+  1. nonce (pending count, never below what the journal already used), gas price (capped), gas estimate +20%;
+  2. sign locally (legacy, EIP-155 chain id 97); `txHash = keccak256(raw)` before anything is sent;
+  3. **write-ahead**: the hash-chained journal (`state/journal-bsc-testnet.jsonl`) records the signed raw tx;
+  4. `eth_sendRawTransaction`; on no answer, a transport error or an unclear RPC error, look up the
+     receipt, the hash, then the nonce **before** anything else; rebroadcast only the same raw bytes;
+     "already known" = accepted; nonce used by another tx = failed (never re-signed); a definitive node
+     rejection (e.g. insufficient funds) = failed, not retried;
+  5. poll the receipt every 3 s for up to 180 s; if the node forgets the tx, resend the same bytes; with no
+     receipt in time it stays **pending** in the journal, and the next run finishes it before signing anything new.
+- `src/agent/run.js` (`npm run agent`, `npm run agent:dry`): guard must be enforcing; tunnel; exit IP via
+  ipify over the mixnet; chain id check; Chainlink feed check (`description()` = "BNB / USD", decimals 8);
+  journal recovery; plan; WBNB contract check (code, name, symbol, decimals); one budget check for the
+  whole plan; then each payout re-reads the price (staleness + breaker) and must confirm before the next.
+  WBNB payout = `deposit()` of the shortfall (1:1 wrap, no swap) then `transfer()`. `--mainnet` is refused.
+  Dry run signs and hashes, journals and sends nothing.
+- Outputs: `report/agent-run.json` (this run), `report/payouts.json` (every payout in the journal, explorer
+  links, journal root), `ledger/agent.jsonl` (guard decisions), `npm run agent:flows` →
+  `report/observed-flows-agent.json` (undeclared-flow count for the agent run).
+- Tests (`test/payout.test.js`, `test/policy.test.js`, `test/agent-run.test.js`) on an in-memory chain:
+  write-ahead order; send that never answers but landed (no rebroadcast); transport drop (same bytes
+  resent, after a lookup); already known; nonce taken by another tx; node rejection (no retry); "nonce too
+  low" for our own mined tx; revert; receipt timeout left pending; crash after journaling (recovery sends
+  exactly those bytes, or nothing if it landed); lagging-backend nonce; gas cap; estimateGas retry; breaker
+  trips; the real CLI end to end under the enforcing guard with the tunnel module swapped for the fake:
+  4 payouts + 1 wrap, re-run pays nobody, dry run, insufficient balance, price jump trips the breaker,
+  mainnet refused, refuses to run unguarded, private key never printed.
+
+### Verified facts (Phase 3)
+- WBNB on BSC testnet `0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd`: Chainlink CCIP directory (BSC testnet,
+  fee token WBNB). On-chain 2026-12-17: name "Wrapped BNB", symbol "WBNB", decimals 18, code present with
+  `deposit()` and `transfer()`. The agent re-checks it on every run that pays WBNB.
+- BNB/USD testnet feed answered 434.70455426 USD, 10 s old, on 2026-12-17; gas price 0.1 gwei.
+- mix-fetch 3.1.2 forwards only `method`, `headers`, `body` and `redirect` (README and `dist/request.js`),
+  so `redirect: 'error'` on RPC posts is honoured.
+
+### Acceptance (to run on the developer's machine)
+Needs about 0.0064 tBNB (payouts $2.75 + a gas bound) in `0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853`.
+```
+npm run agent:dry
+npm run agent
+npm run agent:flows
+npm run verify-ledger
+```
+Pass = at least 3 payouts confirmed with explorer links, `undeclared flows: 0`, ledgers verify.
 
 ## Phase 2: Enforce mode, request discipline, bypass suite
 

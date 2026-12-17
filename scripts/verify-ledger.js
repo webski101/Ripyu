@@ -6,7 +6,8 @@ import { verifyLedger } from '../src/guard/ledger.js';
 
 let files = process.argv.slice(2);
 if (files.length === 0) {
-  files = fs.existsSync('ledger') ? fs.readdirSync('ledger').filter((f) => f.endsWith('.jsonl')).map((f) => path.join('ledger', f)) : [];
+  // Guard ledgers (ledger/) and payout journals (state/).
+  files = ['ledger', 'state'].flatMap((dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(dir, f)) : []));
 }
 if (files.length === 0) {
   console.error('no ledgers found');

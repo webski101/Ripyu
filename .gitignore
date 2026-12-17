@@ -5,3 +5,4 @@ node_modules/
 *.log
 ledger/*.lock
 .cache/
+state/*.lock
