@@ -1,0 +1,850 @@
+{
+  "kind": "ripyu-report-measurements",
+  "startedAt": "2026-12-17T15:00:51.524Z",
+  "node": "v24.14.1",
+  "platform": "win32-x64",
+  "guard": {
+    "mode": "enforce",
+    "profile": "report",
+    "ledger": "ledger/report.jsonl"
+  },
+  "addresses": {
+    "mixnetReads": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+    "directReads": "0x7f97E1fde82F139a07340799460eA90750688c57"
+  },
+  "ipCommitment": {
+    "scheme": "sha256(RIPYU_IP_SALT + \"|\" + ip)",
+    "saltFromEnv": true
+  },
+  "tunnel": {
+    "ok": true,
+    "setupMs": 12360.7,
+    "startedAt": "2026-12-17T15:00:51.526Z",
+    "opts": {
+      "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+      "disableCoverTraffic": false,
+      "disablePoissonTraffic": false
+    }
+  },
+  "echo": [
+    {
+      "service": "api.ipify.org",
+      "url": "https://api.ipify.org?format=json",
+      "direct": {
+        "ok": true,
+        "ms": 739.8,
+        "masked": "102.89.x.x",
+        "commitment": "7ff94e0130d28b9a0dda29477f90bdb3c5c2cf7f364f7399cdd6e960e0f2b31b",
+        "family": 4
+      },
+      "mixnet": {
+        "ok": true,
+        "ms": 9530.8,
+        "exitIp": "138.226.252.55"
+      },
+      "check": {
+        "status": "PASSED",
+        "reason": "mixnet exit IP differs from the direct IP"
+      }
+    },
+    {
+      "service": "checkip.amazonaws.com",
+      "url": "https://checkip.amazonaws.com/",
+      "direct": {
+        "ok": true,
+        "ms": 555.9,
+        "masked": "102.89.x.x",
+        "commitment": "7ff94e0130d28b9a0dda29477f90bdb3c5c2cf7f364f7399cdd6e960e0f2b31b",
+        "family": 4
+      },
+      "mixnet": {
+        "ok": true,
+        "ms": 8298.4,
+        "exitIp": "138.226.252.55"
+      },
+      "check": {
+        "status": "PASSED",
+        "reason": "mixnet exit IP differs from the direct IP"
+      }
+    }
+  ],
+  "latency": {
+    "n": 20,
+    "warmup": 2,
+    "method": "sequential; each iteration runs one mixnet and one direct sample, alternating which goes first; warmups are discarded",
+    "flows": [
+      {
+        "flow": "eth_blockNumber",
+        "warmup": {
+          "mixnet": [
+            {
+              "ok": true,
+              "ms": 7961.1
+            },
+            {
+              "ok": true,
+              "ms": 1213.7
+            }
+          ],
+          "direct": [
+            {
+              "ok": false,
+              "status": "FAILED",
+              "ms": 10767.6,
+              "error": "TypeError: fetch failed"
+            },
+            {
+              "ok": true,
+              "ms": 3577.5
+            }
+          ]
+        },
+        "samples": {
+          "mixnet": [
+            {
+              "ok": true,
+              "ms": 802.4
+            },
+            {
+              "ok": true,
+              "ms": 853
+            },
+            {
+              "ok": true,
+              "ms": 1157.6
+            },
+            {
+              "ok": true,
+              "ms": 993.8
+            },
+            {
+              "ok": true,
+              "ms": 815.6
+            },
+            {
+              "ok": true,
+              "ms": 1132.3
+            },
+            {
+              "ok": true,
+              "ms": 777.5
+            },
+            {
+              "ok": true,
+              "ms": 786.7
+            },
+            {
+              "ok": true,
+              "ms": 896
+            },
+            {
+              "ok": true,
+              "ms": 1136.3
+            },
+            {
+              "ok": true,
+              "ms": 1032.2
+            },
+            {
+              "ok": true,
+              "ms": 1643.8
+            },
+            {
+              "ok": true,
+              "ms": 1996.7
+            },
+            {
+              "ok": true,
+              "ms": 1568
+            },
+            {
+              "ok": true,
+              "ms": 1529.9
+            },
+            {
+              "ok": true,
+              "ms": 1100.9
+            },
+            {
+              "ok": true,
+              "ms": 972.1
+            },
+            {
+              "ok": true,
+              "ms": 758.3
+            },
+            {
+              "ok": true,
+              "ms": 885
+            },
+            {
+              "ok": true,
+              "ms": 898
+            }
+          ],
+          "direct": [
+            {
+              "ok": true,
+              "ms": 249.3
+            },
+            {
+              "ok": true,
+              "ms": 257
+            },
+            {
+              "ok": true,
+              "ms": 261.1
+            },
+            {
+              "ok": true,
+              "ms": 366.8
+            },
+            {
+              "ok": true,
+              "ms": 354.7
+            },
+            {
+              "ok": true,
+              "ms": 239.9
+            },
+            {
+              "ok": true,
+              "ms": 286.5
+            },
+            {
+              "ok": true,
+              "ms": 333
+            },
+            {
+              "ok": true,
+              "ms": 353.2
+            },
+            {
+              "ok": true,
+              "ms": 273.9
+            },
+            {
+              "ok": true,
+              "ms": 289.3
+            },
+            {
+              "ok": true,
+              "ms": 331
+            },
+            {
+              "ok": true,
+              "ms": 251
+            },
+            {
+              "ok": true,
+              "ms": 267.5
+            },
+            {
+              "ok": true,
+              "ms": 291.6
+            },
+            {
+              "ok": true,
+              "ms": 442.3
+            },
+            {
+              "ok": true,
+              "ms": 297.3
+            },
+            {
+              "ok": true,
+              "ms": 259.4
+            },
+            {
+              "ok": true,
+              "ms": 253.8
+            },
+            {
+              "ok": true,
+              "ms": 275
+            }
+          ]
+        }
+      },
+      {
+        "flow": "eth_call latestRoundData (Chainlink BNB/USD)",
+        "warmup": {
+          "mixnet": [
+            {
+              "ok": true,
+              "ms": 909.7
+            },
+            {
+              "ok": true,
+              "ms": 1376.2
+            }
+          ],
+          "direct": [
+            {
+              "ok": true,
+              "ms": 329
+            },
+            {
+              "ok": true,
+              "ms": 237
+            }
+          ]
+        },
+        "samples": {
+          "mixnet": [
+            {
+              "ok": true,
+              "ms": 799.7
+            },
+            {
+              "ok": true,
+              "ms": 764.2
+            },
+            {
+              "ok": true,
+              "ms": 763.1
+            },
+            {
+              "ok": true,
+              "ms": 1183.1
+            },
+            {
+              "ok": true,
+              "ms": 2149.4
+            },
+            {
+              "ok": true,
+              "ms": 807.3
+            },
+            {
+              "ok": true,
+              "ms": 892.7
+            },
+            {
+              "ok": true,
+              "ms": 982.4
+            },
+            {
+              "ok": true,
+              "ms": 733.8
+            },
+            {
+              "ok": true,
+              "ms": 922.6
+            },
+            {
+              "ok": true,
+              "ms": 753.6
+            },
+            {
+              "ok": true,
+              "ms": 798.3
+            },
+            {
+              "ok": true,
+              "ms": 1142.6
+            },
+            {
+              "ok": true,
+              "ms": 788.6
+            },
+            {
+              "ok": true,
+              "ms": 1220.1
+            },
+            {
+              "ok": true,
+              "ms": 819.4
+            },
+            {
+              "ok": true,
+              "ms": 1040.9
+            },
+            {
+              "ok": true,
+              "ms": 950.4
+            },
+            {
+              "ok": true,
+              "ms": 1250.2
+            },
+            {
+              "ok": true,
+              "ms": 789.6
+            }
+          ],
+          "direct": [
+            {
+              "ok": true,
+              "ms": 245.9
+            },
+            {
+              "ok": true,
+              "ms": 254.6
+            },
+            {
+              "ok": true,
+              "ms": 233.6
+            },
+            {
+              "ok": true,
+              "ms": 333.5
+            },
+            {
+              "ok": true,
+              "ms": 238.6
+            },
+            {
+              "ok": true,
+              "ms": 244.8
+            },
+            {
+              "ok": true,
+              "ms": 271
+            },
+            {
+              "ok": true,
+              "ms": 428.5
+            },
+            {
+              "ok": true,
+              "ms": 253.7
+            },
+            {
+              "ok": true,
+              "ms": 273.3
+            },
+            {
+              "ok": true,
+              "ms": 262.4
+            },
+            {
+              "ok": true,
+              "ms": 319.7
+            },
+            {
+              "ok": true,
+              "ms": 341.1
+            },
+            {
+              "ok": true,
+              "ms": 572.8
+            },
+            {
+              "ok": true,
+              "ms": 305.6
+            },
+            {
+              "ok": true,
+              "ms": 481.4
+            },
+            {
+              "ok": true,
+              "ms": 262.8
+            },
+            {
+              "ok": true,
+              "ms": 403.2
+            },
+            {
+              "ok": true,
+              "ms": 322.1
+            },
+            {
+              "ok": true,
+              "ms": 344.1
+            }
+          ]
+        }
+      },
+      {
+        "flow": "eth_getBalance",
+        "warmup": {
+          "mixnet": [
+            {
+              "ok": true,
+              "ms": 1097.8
+            },
+            {
+              "ok": true,
+              "ms": 1072
+            }
+          ],
+          "direct": [
+            {
+              "ok": true,
+              "ms": 280.6
+            },
+            {
+              "ok": true,
+              "ms": 285.3
+            }
+          ]
+        },
+        "samples": {
+          "mixnet": [
+            {
+              "ok": true,
+              "ms": 806.8
+            },
+            {
+              "ok": true,
+              "ms": 980.7
+            },
+            {
+              "ok": true,
+              "ms": 829.3
+            },
+            {
+              "ok": true,
+              "ms": 1178.6
+            },
+            {
+              "ok": true,
+              "ms": 846.4
+            },
+            {
+              "ok": true,
+              "ms": 624
+            },
+            {
+              "ok": true,
+              "ms": 713
+            },
+            {
+              "ok": true,
+              "ms": 859.7
+            },
+            {
+              "ok": true,
+              "ms": 732.7
+            },
+            {
+              "ok": true,
+              "ms": 922
+            },
+            {
+              "ok": true,
+              "ms": 930.2
+            },
+            {
+              "ok": true,
+              "ms": 1025.3
+            },
+            {
+              "ok": true,
+              "ms": 958.8
+            },
+            {
+              "ok": true,
+              "ms": 1051.6
+            },
+            {
+              "ok": true,
+              "ms": 1249.7
+            },
+            {
+              "ok": true,
+              "ms": 939.1
+            },
+            {
+              "ok": true,
+              "ms": 944.8
+            },
+            {
+              "ok": true,
+              "ms": 1387.8
+            },
+            {
+              "ok": true,
+              "ms": 1172.6
+            },
+            {
+              "ok": true,
+              "ms": 1298.2
+            }
+          ],
+          "direct": [
+            {
+              "ok": true,
+              "ms": 241.9
+            },
+            {
+              "ok": true,
+              "ms": 374
+            },
+            {
+              "ok": true,
+              "ms": 271.7
+            },
+            {
+              "ok": true,
+              "ms": 340.2
+            },
+            {
+              "ok": true,
+              "ms": 272.9
+            },
+            {
+              "ok": true,
+              "ms": 222.7
+            },
+            {
+              "ok": true,
+              "ms": 330.9
+            },
+            {
+              "ok": true,
+              "ms": 265.1
+            },
+            {
+              "ok": true,
+              "ms": 301.8
+            },
+            {
+              "ok": true,
+              "ms": 363.6
+            },
+            {
+              "ok": true,
+              "ms": 319.2
+            },
+            {
+              "ok": true,
+              "ms": 239
+            },
+            {
+              "ok": true,
+              "ms": 308.6
+            },
+            {
+              "ok": true,
+              "ms": 246.8
+            },
+            {
+              "ok": true,
+              "ms": 233.1
+            },
+            {
+              "ok": true,
+              "ms": 253.8
+            },
+            {
+              "ok": true,
+              "ms": 281.7
+            },
+            {
+              "ok": true,
+              "ms": 354.4
+            },
+            {
+              "ok": true,
+              "ms": 338.4
+            },
+            {
+              "ok": true,
+              "ms": 264.3
+            }
+          ]
+        }
+      },
+      {
+        "flow": "eth_getTransactionCount",
+        "warmup": {
+          "mixnet": [
+            {
+              "ok": true,
+              "ms": 1195.9
+            },
+            {
+              "ok": true,
+              "ms": 657.6
+            }
+          ],
+          "direct": [
+            {
+              "ok": true,
+              "ms": 279.7
+            },
+            {
+              "ok": true,
+              "ms": 308.6
+            }
+          ]
+        },
+        "samples": {
+          "mixnet": [
+            {
+              "ok": true,
+              "ms": 1067.7
+            },
+            {
+              "ok": true,
+              "ms": 992
+            },
+            {
+              "ok": true,
+              "ms": 942.3
+            },
+            {
+              "ok": true,
+              "ms": 872.7
+            },
+            {
+              "ok": true,
+              "ms": 715.8
+            },
+            {
+              "ok": true,
+              "ms": 640.2
+            },
+            {
+              "ok": true,
+              "ms": 761.9
+            },
+            {
+              "ok": true,
+              "ms": 724.6
+            },
+            {
+              "ok": true,
+              "ms": 899.8
+            },
+            {
+              "ok": true,
+              "ms": 1019.2
+            },
+            {
+              "ok": true,
+              "ms": 906.8
+            },
+            {
+              "ok": true,
+              "ms": 736.1
+            },
+            {
+              "ok": true,
+              "ms": 1021.4
+            },
+            {
+              "ok": true,
+              "ms": 799.8
+            },
+            {
+              "ok": true,
+              "ms": 1098.6
+            },
+            {
+              "ok": true,
+              "ms": 753.1
+            },
+            {
+              "ok": true,
+              "ms": 888.6
+            },
+            {
+              "ok": true,
+              "ms": 767.2
+            },
+            {
+              "ok": true,
+              "ms": 755
+            },
+            {
+              "ok": true,
+              "ms": 975.8
+            }
+          ],
+          "direct": [
+            {
+              "ok": true,
+              "ms": 249.3
+            },
+            {
+              "ok": true,
+              "ms": 232
+            },
+            {
+              "ok": true,
+              "ms": 251.6
+            },
+            {
+              "ok": true,
+              "ms": 228.4
+            },
+            {
+              "ok": true,
+              "ms": 224.3
+            },
+            {
+              "ok": true,
+              "ms": 231.8
+            },
+            {
+              "ok": true,
+              "ms": 258.7
+            },
+            {
+              "ok": true,
+              "ms": 399.2
+            },
+            {
+              "ok": true,
+              "ms": 228.9
+            },
+            {
+              "ok": true,
+              "ms": 248.6
+            },
+            {
+              "ok": true,
+              "ms": 275.7
+            },
+            {
+              "ok": true,
+              "ms": 256.8
+            },
+            {
+              "ok": true,
+              "ms": 359.6
+            },
+            {
+              "ok": true,
+              "ms": 245.7
+            },
+            {
+              "ok": true,
+              "ms": 290.2
+            },
+            {
+              "ok": true,
+              "ms": 242.2
+            },
+            {
+              "ok": true,
+              "ms": 275.7
+            },
+            {
+              "ok": true,
+              "ms": 252.2
+            },
+            {
+              "ok": true,
+              "ms": 242.4
+            },
+            {
+              "ok": true,
+              "ms": 256.1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "decisions": {
+    "MIXNET": 90,
+    "CLEARNET_EXCEPTION": 110,
+    "DENY": 0
+  },
+  "finishedAt": "2026-12-17T15:03:36.041Z"
+}

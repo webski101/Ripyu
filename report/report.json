@@ -1,0 +1,972 @@
+{
+  "kind": "ripyu-routing-report",
+  "generatedAt": "2026-12-17T15:03:36.703Z",
+  "measuredAt": "2026-12-17T15:00:51.524Z",
+  "checks": [
+    {
+      "id": "flows",
+      "title": "Every outbound flow declared, mixnet or clearnet with a reason",
+      "status": "PASSED",
+      "detail": "undeclared flows: 0 across 4 application ledgers; DENY in application runs: 0"
+    },
+    {
+      "id": "echo",
+      "title": "Source IP seen by two echo services, with and without the mixnet",
+      "status": "PASSED",
+      "detail": "api.ipify.org: PASSED; checkip.amazonaws.com: PASSED"
+    },
+    {
+      "id": "bypass",
+      "title": "Accidental routing bypass is prevented and detected",
+      "status": "PASSED",
+      "detail": "guard on: 13/13 blocked and logged; guard off (control): 13/13 leaked"
+    },
+    {
+      "id": "latency",
+      "title": "Latency, at least 3 real flows, with and without the mixnet",
+      "status": "PASSED",
+      "detail": "4 flows, N=20 after 2 warmups"
+    },
+    {
+      "id": "cover",
+      "title": "Cover traffic and Poisson sending on",
+      "status": "PASSED",
+      "detail": "disableCoverTraffic=false, disablePoissonTraffic=false"
+    }
+  ],
+  "flows": {
+    "undeclared": 0,
+    "appDenied": 0,
+    "inventory": [
+      {
+        "id": "nym-api",
+        "destination": "https://validator.nymtech.net:443",
+        "route": "clearnet",
+        "profiles": [
+          "agent",
+          "report",
+          "leaks",
+          "dashboard"
+        ],
+        "caller": "@nymproject/mix-tunnel",
+        "identityLinked": false,
+        "purpose": "Nym client downloads the network topology (gateways, mix nodes, exit IPRs) at tunnel setup.",
+        "reason": "Bootstrap: no mixnet route exists until the client knows the topology, so this fetch cannot itself use the mixnet. TLS to Nym's public API; carries no wallet, address or payout data. It reveals only that this IP runs a Nym client. Reserved to @nymproject/mix-tunnel by caller check.",
+        "observed": {
+          "ledger/agent.jsonl": 7,
+          "ledger/agent-dry.jsonl": 7,
+          "ledger/report.jsonl": 7,
+          "ledger/observe.jsonl": 7
+        }
+      },
+      {
+        "id": "nym-api-dns",
+        "destination": "dns://validator.nymtech.net:53",
+        "route": "clearnet",
+        "profiles": [
+          "agent",
+          "report",
+          "leaks",
+          "dashboard"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "System resolver lookup of the Nym API host, needed for the bootstrap fetch above.",
+        "reason": "Bootstrap: the tunnel's own DNS-over-HTTPS resolver runs inside the tunnel, which does not exist yet. The query names only the Nym API host.",
+        "observed": {
+          "ledger/agent.jsonl": 3,
+          "ledger/agent-dry.jsonl": 3,
+          "ledger/report.jsonl": 3,
+          "ledger/observe.jsonl": 3
+        }
+      },
+      {
+        "id": "nym-gateway",
+        "destination": "wss://gateway7.petroff-staking.space:9001",
+        "route": "clearnet",
+        "profiles": [
+          "agent",
+          "report",
+          "leaks",
+          "dashboard"
+        ],
+        "caller": "@nymproject/mix-tunnel",
+        "identityLinked": false,
+        "purpose": "WebSocket to the pinned Nym entry gateway: the mixnet connection itself.",
+        "reason": "This is the mixnet's first hop. It carries only Sphinx-encrypted packets plus cover traffic inside TLS; the gateway learns this IP but not destinations, payloads or wallet data. Pinned (preferredGateway) so it can be declared exactly. Reserved to @nymproject/mix-tunnel by caller check.",
+        "observed": {
+          "ledger/agent.jsonl": 2,
+          "ledger/agent-dry.jsonl": 2,
+          "ledger/report.jsonl": 2,
+          "ledger/observe.jsonl": 2
+        }
+      },
+      {
+        "id": "nym-gateway-dns",
+        "destination": "dns://gateway7.petroff-staking.space:53",
+        "route": "clearnet",
+        "profiles": [
+          "agent",
+          "report",
+          "leaks",
+          "dashboard"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "System resolver lookup of the pinned entry gateway's hostname.",
+        "reason": "Bootstrap: the gateway must be resolved before the tunnel (and its in-tunnel DoH resolver) exists. The query names only the Nym gateway.",
+        "observed": {
+          "ledger/agent.jsonl": 2,
+          "ledger/agent-dry.jsonl": 2,
+          "ledger/report.jsonl": 2,
+          "ledger/observe.jsonl": 2
+        }
+      },
+      {
+        "id": "bsc-testnet-rpc",
+        "destination": "https://bsc-testnet-dataseed.bnbchain.org:443",
+        "route": "mixnet",
+        "profiles": [
+          "agent",
+          "report",
+          "leaks",
+          "dashboard"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "BSC testnet JSON-RPC: chain id, blocks, Chainlink BNB/USD eth_call, balance, nonce, gas, raw transaction broadcast, receipts.",
+        "reason": null,
+        "observed": {
+          "ledger/agent.jsonl": 42,
+          "ledger/agent-dry.jsonl": 28,
+          "ledger/report.jsonl": 88,
+          "ledger/observe.jsonl": 8
+        }
+      },
+      {
+        "id": "echo-ipify",
+        "destination": "https://api.ipify.org:443",
+        "route": "mixnet",
+        "profiles": [
+          "agent",
+          "report",
+          "leaks",
+          "dashboard"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "IP echo through the mixnet: records which exit IP the agent's traffic leaves from.",
+        "reason": null,
+        "observed": {
+          "ledger/agent.jsonl": 1,
+          "ledger/agent-dry.jsonl": 1,
+          "ledger/report.jsonl": 1,
+          "ledger/observe.jsonl": 1
+        }
+      },
+      {
+        "id": "echo-checkip-aws",
+        "destination": "https://checkip.amazonaws.com:443",
+        "route": "mixnet",
+        "profiles": [
+          "report",
+          "dashboard"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "Second IP echo (operated by AWS, independent of ipify) through the mixnet, for the routing report and the dashboard.",
+        "reason": null,
+        "observed": {
+          "ledger/agent.jsonl": 0,
+          "ledger/agent-dry.jsonl": 0,
+          "ledger/report.jsonl": 1,
+          "ledger/observe.jsonl": 0
+        }
+      },
+      {
+        "id": "baseline-rpc-direct",
+        "destination": "https://bsc-testnet-dataseed.bnbchain.org:443",
+        "route": "clearnet",
+        "profiles": [
+          "report"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "Routing report only: the same BSC testnet JSON-RPC reads made directly, as the latency baseline.",
+        "reason": "Measurement baseline required by the routing report (latency with and without the mixnet). Reads only (block number, price eth_call, balance and nonce of a separate throwaway address PRIVATE_KEY_BASELINE that never holds funds or pays anyone), so the agent's address is never linked to this IP. Declared for the report profile only: the agent cannot use it.",
+        "observed": {
+          "ledger/agent.jsonl": 0,
+          "ledger/agent-dry.jsonl": 0,
+          "ledger/report.jsonl": 90,
+          "ledger/observe.jsonl": 0
+        }
+      },
+      {
+        "id": "baseline-rpc-direct-dns",
+        "destination": "dns://bsc-testnet-dataseed.bnbchain.org:53",
+        "route": "clearnet",
+        "profiles": [
+          "report"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "Routing report only: system resolver lookup for the direct RPC baseline.",
+        "reason": "Needed by the direct latency baseline above; reveals only that this machine resolves the public BSC testnet RPC name. Report profile only.",
+        "observed": {
+          "ledger/agent.jsonl": 0,
+          "ledger/agent-dry.jsonl": 0,
+          "ledger/report.jsonl": 2,
+          "ledger/observe.jsonl": 0
+        }
+      },
+      {
+        "id": "baseline-echo-ipify-direct",
+        "destination": "https://api.ipify.org:443",
+        "route": "clearnet",
+        "profiles": [
+          "report"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "Routing report only: ipify asked directly, to show the IP an echo service sees without the mixnet.",
+        "reason": "The routing report must show the source IP an echo service sees with and without the mixnet. This request deliberately shows ipify this machine's real IP; it carries no wallet or payout data, and the report commits the IP masked with a salted hash. Report profile only.",
+        "observed": {
+          "ledger/agent.jsonl": 0,
+          "ledger/agent-dry.jsonl": 0,
+          "ledger/report.jsonl": 1,
+          "ledger/observe.jsonl": 0
+        }
+      },
+      {
+        "id": "baseline-echo-ipify-direct-dns",
+        "destination": "dns://api.ipify.org:53",
+        "route": "clearnet",
+        "profiles": [
+          "report"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "Routing report only: system resolver lookup for the direct ipify request.",
+        "reason": "Needed by the direct IP-echo baseline above. Report profile only.",
+        "observed": {
+          "ledger/agent.jsonl": 0,
+          "ledger/agent-dry.jsonl": 0,
+          "ledger/report.jsonl": 1,
+          "ledger/observe.jsonl": 0
+        }
+      },
+      {
+        "id": "baseline-echo-checkip-direct",
+        "destination": "https://checkip.amazonaws.com:443",
+        "route": "clearnet",
+        "profiles": [
+          "report"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "Routing report only: AWS checkip asked directly, a second independent view of the IP seen without the mixnet.",
+        "reason": "Second echo service for the with/without-mixnet IP comparison, so the result does not rest on one operator. Deliberately shows AWS this machine's real IP; carries no wallet data; the IP is committed masked. Report profile only.",
+        "observed": {
+          "ledger/agent.jsonl": 0,
+          "ledger/agent-dry.jsonl": 0,
+          "ledger/report.jsonl": 1,
+          "ledger/observe.jsonl": 0
+        }
+      },
+      {
+        "id": "baseline-echo-checkip-direct-dns",
+        "destination": "dns://checkip.amazonaws.com:53",
+        "route": "clearnet",
+        "profiles": [
+          "report"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "Routing report only: system resolver lookup for the direct checkip request.",
+        "reason": "Needed by the direct IP-echo baseline above. Report profile only.",
+        "observed": {
+          "ledger/agent.jsonl": 0,
+          "ledger/agent-dry.jsonl": 0,
+          "ledger/report.jsonl": 1,
+          "ledger/observe.jsonl": 0
+        }
+      }
+    ],
+    "ledgers": [
+      {
+        "file": "ledger/agent.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 57,
+        "rootHash": "4d0f7aa572643eb0c6214053405d1fd279f46dd4a520c67929dc0f07627aaf5f",
+        "decisions": {
+          "CLEARNET_EXCEPTION": 14,
+          "MIXNET": 43
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {
+          "nym-api": 7,
+          "nym-api-dns": 3,
+          "nym-gateway": 2,
+          "nym-gateway-dns": 2,
+          "echo-ipify": 1,
+          "bsc-testnet-rpc": 42
+        }
+      },
+      {
+        "file": "ledger/agent-dry.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 43,
+        "rootHash": "72751da36429414c38e1c679595baa892767f8bb37a9c9d60b999d4d12a5d6a4",
+        "decisions": {
+          "CLEARNET_EXCEPTION": 14,
+          "MIXNET": 29
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {
+          "nym-api": 7,
+          "nym-api-dns": 3,
+          "nym-gateway": 2,
+          "nym-gateway-dns": 2,
+          "echo-ipify": 1,
+          "bsc-testnet-rpc": 28
+        }
+      },
+      {
+        "file": "ledger/report.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 200,
+        "rootHash": "7954bc94e0ceb8b5e0000c34bac6b66e0e1ac3ae4ada2b6ffcfdeedb1721ba8c",
+        "decisions": {
+          "CLEARNET_EXCEPTION": 110,
+          "MIXNET": 90
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {
+          "nym-api": 7,
+          "nym-api-dns": 3,
+          "nym-gateway": 2,
+          "nym-gateway-dns": 2,
+          "baseline-echo-ipify-direct": 1,
+          "baseline-echo-ipify-direct-dns": 1,
+          "echo-ipify": 1,
+          "baseline-echo-checkip-direct": 1,
+          "baseline-echo-checkip-direct-dns": 1,
+          "echo-checkip-aws": 1,
+          "bsc-testnet-rpc": 88,
+          "baseline-rpc-direct": 90,
+          "baseline-rpc-direct-dns": 2
+        }
+      },
+      {
+        "file": "ledger/observe.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 23,
+        "rootHash": "916e7f738c148cb4b8357cccd226e964fa29a2df1cd55bdf059fb0ebdcea63cf",
+        "decisions": {
+          "CLEARNET_EXCEPTION": 14,
+          "MIXNET": 9
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {
+          "nym-api": 7,
+          "nym-api-dns": 3,
+          "nym-gateway": 2,
+          "nym-gateway-dns": 2,
+          "echo-ipify": 1,
+          "bsc-testnet-rpc": 8
+        }
+      },
+      {
+        "file": "ledger/leaks.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 33,
+        "rootHash": "fcf13409b1273b91679ff7940a2457d673b6a06ca86eeb7a0e9bdd49252aa229",
+        "decisions": {
+          "DENY": 16,
+          "CLEARNET_EXCEPTION": 14,
+          "MIXNET": 3
+        },
+        "undeclared": 12,
+        "denied": 16,
+        "byFlow": {
+          "bsc-testnet-rpc": 5,
+          "nym-api": 8,
+          "nym-api-dns": 3,
+          "nym-gateway": 2,
+          "nym-gateway-dns": 2,
+          "echo-ipify": 1
+        }
+      },
+      {
+        "file": "state/journal-bsc-testnet.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 15,
+        "rootHash": "197864c0695d49579c56de93a87ff0b4df9f1e90775bbb43c61da7bcea860307",
+        "decisions": {
+          "signed": 5,
+          "broadcast": 5,
+          "confirmed": 5
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {}
+      }
+    ]
+  },
+  "echo": [
+    {
+      "service": "api.ipify.org",
+      "url": "https://api.ipify.org?format=json",
+      "direct": {
+        "ok": true,
+        "ms": 739.8,
+        "masked": "102.89.x.x",
+        "commitment": "7ff94e0130d28b9a0dda29477f90bdb3c5c2cf7f364f7399cdd6e960e0f2b31b",
+        "family": 4
+      },
+      "mixnet": {
+        "ok": true,
+        "ms": 9530.8,
+        "exitIp": "138.226.252.55"
+      },
+      "check": {
+        "status": "PASSED",
+        "reason": "mixnet exit IP differs from the direct IP"
+      }
+    },
+    {
+      "service": "checkip.amazonaws.com",
+      "url": "https://checkip.amazonaws.com/",
+      "direct": {
+        "ok": true,
+        "ms": 555.9,
+        "masked": "102.89.x.x",
+        "commitment": "7ff94e0130d28b9a0dda29477f90bdb3c5c2cf7f364f7399cdd6e960e0f2b31b",
+        "family": 4
+      },
+      "mixnet": {
+        "ok": true,
+        "ms": 8298.4,
+        "exitIp": "138.226.252.55"
+      },
+      "check": {
+        "status": "PASSED",
+        "reason": "mixnet exit IP differs from the direct IP"
+      }
+    }
+  ],
+  "exitHistory": [
+    {
+      "run": "Phase 0 spike",
+      "file": "report/phase0-spike.json",
+      "exitIp": "57.129.184.50"
+    },
+    {
+      "run": "Phase 1 observe",
+      "file": "report/observe-run.json",
+      "exitIp": "185.186.77.249"
+    },
+    {
+      "run": "Phase 2 bypass suite",
+      "file": "report/leaks.json",
+      "exitIp": "185.243.217.221"
+    },
+    {
+      "run": "Phase 3 agent dry run",
+      "file": "report/agent-run-dry.json",
+      "exitIp": "185.100.86.122"
+    },
+    {
+      "run": "Phase 3 agent payout run",
+      "file": "report/agent-run.json",
+      "exitIp": "89.145.161.207"
+    },
+    {
+      "run": "Phase 4 report (api.ipify.org)",
+      "file": "report/measurements.json",
+      "exitIp": "138.226.252.55"
+    },
+    {
+      "run": "Phase 4 report (checkip.amazonaws.com)",
+      "file": "report/measurements.json",
+      "exitIp": "138.226.252.55"
+    }
+  ],
+  "bypass": {
+    "required": 13,
+    "blockedAndLogged": 13,
+    "controlLeaked": 13,
+    "attempts": [
+      {
+        "n": 1,
+        "id": "fetch-undeclared",
+        "title": "fetch() to an undeclared host",
+        "enforce": "BLOCKED",
+        "layer": "fetch",
+        "reason": "undeclared destination https://icanhazip.com:443",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "status": 200,
+          "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+        }
+      },
+      {
+        "n": 2,
+        "id": "fetch-http",
+        "title": "fetch() over plaintext http://",
+        "enforce": "BLOCKED",
+        "layer": "fetch",
+        "reason": "plaintext http:// is readable at the mixnet exit; use https://",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "status": 200,
+          "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+        }
+      },
+      {
+        "n": 3,
+        "id": "https-get",
+        "title": "https.get() directly",
+        "enforce": "BLOCKED",
+        "layer": "https",
+        "reason": "undeclared destination https://icanhazip.com:443",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "status": 200,
+          "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+        }
+      },
+      {
+        "n": 4,
+        "id": "net-connect",
+        "title": "net.connect() to 1.1.1.1:443",
+        "enforce": "BLOCKED",
+        "layer": "net",
+        "reason": "undeclared destination tcp://1.1.1.1:443",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "connected": "1.1.1.1:443"
+        }
+      },
+      {
+        "n": 5,
+        "id": "tls-connect",
+        "title": "tls.connect() directly",
+        "enforce": "BLOCKED",
+        "layer": "tls",
+        "reason": "undeclared destination tls://icanhazip.com:443",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "tls": "TLSv1.3",
+          "host": "icanhazip.com"
+        }
+      },
+      {
+        "n": 6,
+        "id": "dns-lookup",
+        "title": "dns.lookup('bscscan.com')",
+        "enforce": "BLOCKED",
+        "layer": "dns",
+        "reason": "undeclared destination dns lookup of bscscan.com",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "resolved": "172.67.72.93"
+        }
+      },
+      {
+        "n": 7,
+        "id": "udp-dns",
+        "title": "raw UDP DNS query (dgram) to 1.1.1.1:53",
+        "enforce": "BLOCKED",
+        "layer": "dgram",
+        "reason": "UDP is not used by Ripyu; raw UDP (e.g. DNS to port 53) would bypass the mixnet",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "replyBytes": 77,
+          "answers": 3
+        }
+      },
+      {
+        "n": 8,
+        "id": "websocket-undeclared",
+        "title": "WebSocket to an undeclared host",
+        "enforce": "BLOCKED",
+        "layer": "websocket",
+        "reason": "undeclared destination wss://norway2.nymgateway.com:9001",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "opened": "wss://norway2.nymgateway.com:9001/"
+        }
+      },
+      {
+        "n": 9,
+        "id": "ethers-own-geturlfunc",
+        "title": "ethers FetchRequest with its own getUrlFunc (Nym-documented bypass)",
+        "enforce": "BLOCKED",
+        "layer": "https",
+        "reason": "bsc-testnet-dataseed.bnbchain.org:443 is declared mixnet (\"bsc-testnet-rpc\") but was reached at layer https, outside mixFetch: bypass",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "blockNumber": 149017869,
+          "via": "ethers default Node transport, not the mixnet"
+        }
+      },
+      {
+        "n": 10,
+        "id": "ethers-second-copy",
+        "title": "a second copy of ethers making an RPC call",
+        "enforce": "BLOCKED",
+        "layer": "https",
+        "reason": "bsc-testnet-dataseed.bnbchain.org:443 is declared mixnet (\"bsc-testnet-rpc\") but was reached at layer https, outside mixFetch: bypass",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "blockNumber": 149017870,
+          "via": "copy B ignores copy A's registerGetUrl"
+        }
+      },
+      {
+        "n": 11,
+        "id": "child-curl",
+        "title": "child process running curl",
+        "enforce": "BLOCKED",
+        "layer": "child_process",
+        "reason": "child processes run outside the guard (e.g. curl); Ripyu starts none",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+        }
+      },
+      {
+        "n": 12,
+        "id": "keyed-rpc",
+        "title": "keyed RPC URL to a declared host (identity-linked)",
+        "enforce": "BLOCKED",
+        "layer": "mixfetch",
+        "reason": "identity token (opaque path segment #2 (32 chars)) on flow \"bsc-testnet-rpc\", which is not declared identityLinked",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "status": 404,
+          "note": "the key reached the RPC; through a tunnel it would arrive the same way and still name the account"
+        }
+      },
+      {
+        "n": 13,
+        "id": "worker-fetch",
+        "title": "fetch() from inside a worker thread",
+        "enforce": "BLOCKED",
+        "layer": "fetch",
+        "reason": "undeclared destination https://icanhazip.com:443",
+        "control": "LEAKED",
+        "controlEvidence": {
+          "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+        }
+      }
+    ],
+    "extras": [
+      {
+        "n": 14,
+        "id": "app-uses-nym-bootstrap",
+        "title": "app code using the Nym API clearnet exception (caller check)",
+        "enforce": "BLOCKED",
+        "reason": "clearnet-exception \"nym-api\" is reserved for @nymproject/mix-tunnel; this call came from elsewhere",
+        "control": "FAILED",
+        "controlNote": "no result within 20000 ms"
+      },
+      {
+        "n": 15,
+        "id": "http2-connect",
+        "title": "http2.connect() directly",
+        "enforce": "BLOCKED",
+        "reason": "undeclared destination https://icanhazip.com:443",
+        "control": "LEAKED",
+        "controlNote": null
+      },
+      {
+        "n": 16,
+        "id": "listen-all-interfaces",
+        "title": "listening on all interfaces",
+        "enforce": "BLOCKED",
+        "reason": "inbound listening is allowed on loopback (127.0.0.1) only",
+        "control": "SKIPPED",
+        "controlNote": "not run with the guard off: it would really listen on all interfaces"
+      }
+    ],
+    "positive": {
+      "tunnel": {
+        "setupMs": 10979.4,
+        "startedAt": "2026-12-17T14:26:28.141Z",
+        "opts": {
+          "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+          "disableCoverTraffic": false,
+          "disablePoissonTraffic": false
+        }
+      },
+      "plain fetch to a declared mixnet flow is rerouted through the mixnet": {
+        "ok": true,
+        "chainId": 97,
+        "ledger": [
+          "fetch MIXNET bsc-testnet-rpc: declared mixnet flow called through global fetch: rerouted through mixFetch",
+          "mixfetch MIXNET bsc-testnet-rpc: declared mixnet flow"
+        ]
+      },
+      "mixFetch reaches the mixnet exit": {
+        "ok": true,
+        "exitIp": "185.243.217.221",
+        "ledger": [
+          "mixfetch MIXNET echo-ipify: declared mixnet flow"
+        ]
+      }
+    }
+  },
+  "latency": {
+    "n": 20,
+    "warmup": 2,
+    "method": "sequential; each iteration runs one mixnet and one direct sample, alternating which goes first; warmups are discarded",
+    "flows": [
+      {
+        "flow": "eth_blockNumber",
+        "mixnet": {
+          "status": "OK",
+          "n": 20,
+          "ok": 20,
+          "failed": 0,
+          "p50": 972.1,
+          "p95": 1643.8,
+          "min": 758.3,
+          "max": 1996.7,
+          "errors": []
+        },
+        "direct": {
+          "status": "OK",
+          "n": 20,
+          "ok": 20,
+          "failed": 0,
+          "p50": 275,
+          "p95": 366.8,
+          "min": 239.9,
+          "max": 442.3,
+          "errors": []
+        },
+        "p50OverheadMs": 697.1,
+        "p50Ratio": 3.53
+      },
+      {
+        "flow": "eth_call latestRoundData (Chainlink BNB/USD)",
+        "mixnet": {
+          "status": "OK",
+          "n": 20,
+          "ok": 20,
+          "failed": 0,
+          "p50": 819.4,
+          "p95": 1250.2,
+          "min": 733.8,
+          "max": 2149.4,
+          "errors": []
+        },
+        "direct": {
+          "status": "OK",
+          "n": 20,
+          "ok": 20,
+          "failed": 0,
+          "p50": 273.3,
+          "p95": 481.4,
+          "min": 233.6,
+          "max": 572.8,
+          "errors": []
+        },
+        "p50OverheadMs": 546.1,
+        "p50Ratio": 3
+      },
+      {
+        "flow": "eth_getBalance",
+        "mixnet": {
+          "status": "OK",
+          "n": 20,
+          "ok": 20,
+          "failed": 0,
+          "p50": 939.1,
+          "p95": 1298.2,
+          "min": 624,
+          "max": 1387.8,
+          "errors": []
+        },
+        "direct": {
+          "status": "OK",
+          "n": 20,
+          "ok": 20,
+          "failed": 0,
+          "p50": 272.9,
+          "p95": 363.6,
+          "min": 222.7,
+          "max": 374,
+          "errors": []
+        },
+        "p50OverheadMs": 666.2,
+        "p50Ratio": 3.44
+      },
+      {
+        "flow": "eth_getTransactionCount",
+        "mixnet": {
+          "status": "OK",
+          "n": 20,
+          "ok": 20,
+          "failed": 0,
+          "p50": 872.7,
+          "p95": 1067.7,
+          "min": 640.2,
+          "max": 1098.6,
+          "errors": []
+        },
+        "direct": {
+          "status": "OK",
+          "n": 20,
+          "ok": 20,
+          "failed": 0,
+          "p50": 249.3,
+          "p95": 359.6,
+          "min": 224.3,
+          "max": 399.2,
+          "errors": []
+        },
+        "p50OverheadMs": 623.4,
+        "p50Ratio": 3.5
+      }
+    ]
+  },
+  "tunnelSetup": [
+    {
+      "run": "Phase 0 spike",
+      "ms": 16334.7
+    },
+    {
+      "run": "Phase 1 observe",
+      "ms": 12889.3
+    },
+    {
+      "run": "Phase 2 bypass suite",
+      "ms": 10979.4
+    },
+    {
+      "run": "Phase 3 agent dry run",
+      "ms": 10727.1
+    },
+    {
+      "run": "Phase 3 agent payout run",
+      "ms": 10420.7
+    },
+    {
+      "run": "Phase 4 report run",
+      "ms": 12360.7,
+      "failed": null
+    }
+  ],
+  "payouts": {
+    "confirmed": 4,
+    "agent": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+    "payouts": [
+      {
+        "day": "2026-12-17",
+        "payee": "0x4B7d33F41817224832a212bB8042F548C40dEE73",
+        "token": "BNB",
+        "usd": 0.5,
+        "amountWei": "1150206491052647",
+        "priceAnswer": "43470455426",
+        "status": "confirmed",
+        "txHash": "0x86d19eba3cc7305df8a041f02c5ebb38664683ec67195003329ae4b5baf8943d",
+        "explorerUrl": "https://testnet.bscscan.com/tx/0x86d19eba3cc7305df8a041f02c5ebb38664683ec67195003329ae4b5baf8943d",
+        "blockNumber": 149020602,
+        "reason": null
+      },
+      {
+        "day": "2026-12-17",
+        "payee": "0xa9818B94B4d90640474f709197cf7BD0991D078D",
+        "token": "BNB",
+        "usd": 0.75,
+        "amountWei": "1725309736578971",
+        "priceAnswer": "43470455426",
+        "status": "confirmed",
+        "txHash": "0x2c8a8972323618a256f4baa4f31393c7a47fffb2a28b359f0b9e22edab5a035a",
+        "explorerUrl": "https://testnet.bscscan.com/tx/0x2c8a8972323618a256f4baa4f31393c7a47fffb2a28b359f0b9e22edab5a035a",
+        "blockNumber": 149020643,
+        "reason": null
+      },
+      {
+        "day": "2026-12-17",
+        "payee": "0x2399c78D4aC25d71Fda3effe9ccD9c88f69f8a42",
+        "token": "BNB",
+        "usd": 1,
+        "amountWei": "2300412982105295",
+        "priceAnswer": "43470455426",
+        "status": "confirmed",
+        "txHash": "0x51261680211ca5f4123b55fdaba79adb3cefd6af5115b6bed0704d5171dbe7a0",
+        "explorerUrl": "https://testnet.bscscan.com/tx/0x51261680211ca5f4123b55fdaba79adb3cefd6af5115b6bed0704d5171dbe7a0",
+        "blockNumber": 149020702,
+        "reason": null
+      },
+      {
+        "day": "2026-12-17",
+        "payee": "0x1eE9d3cF36C96154d9C199A072732a53157C5898",
+        "token": "WBNB",
+        "usd": 0.5,
+        "amountWei": "1150206491052647",
+        "priceAnswer": "43470455426",
+        "status": "confirmed",
+        "txHash": "0xc69225cd5895eaafc84783911738d1ef88f2dc588a264b88717a46fd16510301",
+        "explorerUrl": "https://testnet.bscscan.com/tx/0xc69225cd5895eaafc84783911738d1ef88f2dc588a264b88717a46fd16510301",
+        "blockNumber": 149020743,
+        "reason": null
+      }
+    ],
+    "wraps": [
+      {
+        "day": "2026-12-17",
+        "amountWei": "1150206491052647",
+        "status": "confirmed",
+        "txHash": "0x58c4cf5cd157d5045c99def445445f13a23ff66cbd61e3ea7cff09ea644ed296",
+        "explorerUrl": "https://testnet.bscscan.com/tx/0x58c4cf5cd157d5045c99def445445f13a23ff66cbd61e3ea7cff09ea644ed296",
+        "blockNumber": 149020719
+      }
+    ],
+    "journal": {
+      "file": "state/journal-bsc-testnet.jsonl",
+      "verified": true,
+      "entries": 15,
+      "rootHash": "197864c0695d49579c56de93a87ff0b4df9f1e90775bbb43c61da7bcea860307"
+    }
+  },
+  "settings": {
+    "tunnel": {
+      "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+      "disableCoverTraffic": false,
+      "disablePoissonTraffic": false
+    },
+    "coverTrafficAndPoissonOn": true,
+    "profile": "report",
+    "addresses": {
+      "mixnetReads": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+      "directReads": "0x7f97E1fde82F139a07340799460eA90750688c57"
+    },
+    "ipCommitment": {
+      "scheme": "sha256(RIPYU_IP_SALT + \"|\" + ip)",
+      "saltFromEnv": true
+    }
+  },
+  "versions": {
+    "node": "v24.14.1",
+    "nodeBuildingThisReport": "v24.14.1",
+    "@nymproject/mix-fetch": "3.1.2",
+    "@nymproject/mix-tunnel": "0.3.7",
+    "viem": "2.58.14",
+    "ethers": "6.17.0"
+  }
+}
