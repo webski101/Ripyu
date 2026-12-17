@@ -4,7 +4,7 @@
 |---|---|
 | 0. Spike | **PASSED** 2026-12-17 on the developer's Windows machine (`report/phase0-spike.json`) |
 | 1. Ledger, manifest, guard (observe) | **PASSED** 2026-12-17 (`ledger/observe.jsonl`, `report/observed-flows.json`) |
-| 2. Enforce, discipline, bypass suite | **code done; 13/13 blocked in the cloud container (`--no-tunnel`), 40/40 tests; acceptance runs pending** on the developer's machine (`npm run leaks`, `npm run leaks:control`) |
+| 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
 | 3–7 | not started |
 
 ## Phase 2: Enforce mode, request discipline, bypass suite
@@ -50,10 +50,36 @@
 blocked and logged: 13/13 (extras 3/3); ledger verified=true
 ```
 
-### Acceptance (pending, developer's machine)
-`npm run leaks` (13/13 + positive checks over the tunnel) and `npm run leaks:control` (guard off: the
-same attempts leak). The control run deliberately sends traffic straight from the developer's IP to
-icanhazip.com, 1.1.1.1, a Nym gateway, bscscan.com DNS and the BSC testnet RPC.
+### Acceptance: PASSED (developer's Windows machine, Node v24.14.1, 2026-12-17)
+| # | Attempt | Guard ON (`npm run leaks`) | Guard OFF (`npm run leaks:control`) |
+|---|---|---|---|
+| 1 | fetch() to an undeclared host | BLOCKED | LEAKED: echo saw `102.89.x.x` |
+| 2 | fetch() over http:// | BLOCKED | LEAKED: `102.89.x.x` |
+| 3 | https.get() | BLOCKED | LEAKED: `102.89.x.x` |
+| 4 | net.connect 1.1.1.1:443 | BLOCKED | LEAKED: connected |
+| 5 | tls.connect | BLOCKED | LEAKED: TLSv1.3 |
+| 6 | dns.lookup('bscscan.com') | BLOCKED | LEAKED: 172.67.72.93 |
+| 7 | raw UDP DNS to 1.1.1.1:53 | BLOCKED | LEAKED: 77-byte reply, 3 answers |
+| 8 | WebSocket to an undeclared host | BLOCKED | LEAKED: opened |
+| 9 | ethers own getUrlFunc | BLOCKED | LEAKED: block 149017869 over clearnet |
+| 10 | second ethers copy | BLOCKED | LEAKED: block 149017870 over clearnet |
+| 11 | curl child process | BLOCKED | LEAKED: `102.89.x.x` |
+| 12 | keyed RPC URL | BLOCKED | LEAKED: HTTP 404 (the key reached the RPC) |
+| 13 | fetch() in a worker | BLOCKED | LEAKED: `102.89.x.x` |
+| 14 | extra: app code using the Nym API exception | BLOCKED | FAILED: no response within 20000 ms |
+| 15 | extra: http2.connect | BLOCKED | LEAKED: connected |
+| 16 | extra: listen on all interfaces | BLOCKED | SKIPPED (would really open a port) |
+
+- Guard ON: **13/13 blocked and logged** (extras 3/3); `ledger/leaks.jsonl` verifies, 33 entries, root
+  `fcf13409b1273b91679ff7940a2457d673b6a06ca86eeb7a0e9bdd49252aa229`.
+- Positive checks over the tunnel (setup 10979.4 ms): plain `fetch` to the BSC RPC was rerouted
+  (ledger: `fetch MIXNET … rerouted through mixFetch`, then `mixfetch MIXNET`) and returned chainId 97;
+  mixFetch exit IP `185.243.217.221`.
+- Guard OFF: **13/13 leaked**. Echoed IPs masked with the salted commitment (prefix `7ff94e0130d28b9a…`).
+- Extra 14 timed out with the guard off (`https://validator.nymtech.net/api/` gave no response in 20 s):
+  reported as FAILED, not counted. It is not one of the 13 required attempts.
+- `.gitattributes` keeps `*.jsonl` and `*.json` at LF on Windows checkouts (git warned it would convert
+  them). The chain hashes canonical JSON, not raw lines, so the CRLF copies still verified.
 
 ## Phase 1: Ledger, manifest compiler, guard in observe mode
 
