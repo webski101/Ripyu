@@ -3,7 +3,50 @@
 | Phase | Status |
 |---|---|
 | 0. Spike | **PASSED** 2026-12-17 on the developer's Windows machine (`report/phase0-spike.json`) |
-| 1–7 | not started |
+| 1. Ledger, manifest, guard (observe) | **code done, 38/38 tests pass; acceptance run pending** (`npm run observe` on the developer's machine) |
+| 2–7 | not started |
+
+## Phase 1: Ledger, manifest compiler, guard in observe mode
+
+### Built
+- `src/guard/ledger.js`: SHA-256 hash-chained JSONL, synchronous append under a lock file (several
+  processes and worker threads share one chain), `verifyLedger()`. Never stores paths, queries or headers.
+- `src/guard/compile.js`: rejects wildcard/pattern hosts, http/ws, clearnet exceptions or identity-linked
+  flows without a justification (≥20 chars), duplicate ids, duplicate destinations per route and profile.
+  Output is deep-frozen. Optional `match.caller` (npm package that alone may use a clearnet exception)
+  and `profiles` (agent, report, leaks, dashboard).
+- `src/guard/decide.js` (pure) + `discipline.js` (TLS-only, identity tokens, one generic User-Agent).
+- `src/guard/patches/`: fetch, WebSocket, http/https/http2, net (Socket#connect: every JS TCP socket),
+  tls, dns (+promises, Resolver), dgram, child_process (all 7 functions), worker_threads, and an
+  independent `net.client.socket` diagnostics observer that flags sockets which skipped the guard.
+- `src/mixnet/tunnel.js` (setup deadline, guarded `mixFetch`), `src/chain/clients.js` (viem over
+  mixFetch, 60 s timeout), `src/chain/price.js` (Chainlink feed check + staleness).
+- Scripts: `npm run init-env`, `npm run observe`, `npm run observed-flows`, `npm run verify-ledger`, `npm test`.
+
+### Verified facts (Phase 1)
+- Chainlink BNB/USD, BSC testnet: proxy `0x2514895c72f50D8bd4B4F9b1110F0D6bD2c97526` from docs.chain.link
+  (network "BNB Chain Testnet", heartbeat 3600 s); on-chain `description()` = "BNB / USD", `decimals()` = 8.
+  (Mainnet BNB/USD per the same directory: `0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE`; not yet checked on-chain.)
+- viem 2.58.14 (pinned): `bscTestnet.id` = 97.
+- tBNB faucets: per docs.bnbchain.org/bnb-smart-chain/developers/faucet/.
+
+### Node.js behaviour the guard had to handle (found by tests)
+1. **Named ESM imports of built-ins are snapshots.** `import { connect } from 'node:net'` kept the
+   unpatched function until `module.syncBuiltinESMExports()` was called after patching. Now tested for
+   net, tls, https, dns, dns/promises, dgram, child_process and `require()`.
+2. **`--import` preloads do not run in `eval` workers.** The Worker patch puts a synchronous `require()`
+   of register.js in front of eval code (needs `require(esm)`, so engines is now `>=22.12`). File workers
+   get `--import` added even when the caller passes `execArgv: []`.
+3. **undici connects synchronously inside `fetch()`.** A blanket "already decided" counter therefore hid
+   every lower-layer check under a fetch. Replaced by exact coverage: a lower layer skips only when a
+   higher layer already decided the same host and port. DNS lookups are always checked and logged.
+4. Dry run in the cloud container (observe mode): the Nym API fetch and the gateway WebSocket both
+   passed the mix-tunnel caller check, and `preferredGateway` pinned the WebSocket to
+   `gateway7.petroff-staking.space`. The container's local proxy hop showed up as an undeclared
+   `net` flow, as it should.
+
+### Acceptance (pending)
+Observed-flows file exists, every flow maps to a manifest entry (`undeclared flows: 0`), ledger verifies.
 
 ## Phase 0: Spike
 

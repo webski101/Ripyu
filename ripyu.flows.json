@@ -1,0 +1,48 @@
+[
+  {
+    "id": "nym-api",
+    "purpose": "Nym client downloads the network topology (gateways, mix nodes, exit IPRs) at tunnel setup.",
+    "match": { "scheme": "https", "host": "validator.nymtech.net", "port": 443, "caller": "@nymproject/mix-tunnel" },
+    "route": "clearnet-exception",
+    "justification": "Bootstrap: no mixnet route exists until the client knows the topology, so this fetch cannot itself use the mixnet. TLS to Nym's public API; carries no wallet, address or payout data. It reveals only that this IP runs a Nym client. Reserved to @nymproject/mix-tunnel by caller check.",
+    "identityLinked": false
+  },
+  {
+    "id": "nym-api-dns",
+    "purpose": "System resolver lookup of the Nym API host, needed for the bootstrap fetch above.",
+    "match": { "scheme": "dns", "host": "validator.nymtech.net", "port": 53 },
+    "route": "clearnet-exception",
+    "justification": "Bootstrap: the tunnel's own DNS-over-HTTPS resolver runs inside the tunnel, which does not exist yet. The query names only the Nym API host.",
+    "identityLinked": false
+  },
+  {
+    "id": "nym-gateway",
+    "purpose": "WebSocket to the pinned Nym entry gateway: the mixnet connection itself.",
+    "match": { "scheme": "wss", "host": "gateway7.petroff-staking.space", "port": 9001, "caller": "@nymproject/mix-tunnel" },
+    "route": "clearnet-exception",
+    "justification": "This is the mixnet's first hop. It carries only Sphinx-encrypted packets plus cover traffic inside TLS; the gateway learns this IP but not destinations, payloads or wallet data. Pinned (preferredGateway) so it can be declared exactly. Reserved to @nymproject/mix-tunnel by caller check.",
+    "identityLinked": false
+  },
+  {
+    "id": "nym-gateway-dns",
+    "purpose": "System resolver lookup of the pinned entry gateway's hostname.",
+    "match": { "scheme": "dns", "host": "gateway7.petroff-staking.space", "port": 53 },
+    "route": "clearnet-exception",
+    "justification": "Bootstrap: the gateway must be resolved before the tunnel (and its in-tunnel DoH resolver) exists. The query names only the Nym gateway.",
+    "identityLinked": false
+  },
+  {
+    "id": "bsc-testnet-rpc",
+    "purpose": "BSC testnet JSON-RPC: chain id, blocks, Chainlink BNB/USD eth_call, balance, nonce, gas, raw transaction broadcast, receipts.",
+    "match": { "scheme": "https", "host": "bsc-testnet-dataseed.bnbchain.org", "port": 443 },
+    "route": "mixnet",
+    "identityLinked": false
+  },
+  {
+    "id": "echo-ipify",
+    "purpose": "IP echo through the mixnet: records which exit IP the agent's traffic leaves from.",
+    "match": { "scheme": "https", "host": "api.ipify.org", "port": 443 },
+    "route": "mixnet",
+    "identityLinked": false
+  }
+]
