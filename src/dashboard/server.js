@@ -174,7 +174,11 @@ function flows() {
 function report() {
   const r = readJson('report/report.json');
   if (!r) return null;
-  return { generatedAt: r.generatedAt, measuredAt: r.measuredAt, checks: r.checks, echo: r.echo, latency: r.latency && { n: r.latency.n, warmup: r.latency.warmup, flows: r.latency.flows.map((f) => ({ flow: f.flow, mixnet: f.mixnet, direct: f.direct, p50OverheadMs: f.p50OverheadMs, p50Ratio: f.p50Ratio })) }, tunnelSetup: r.tunnelSetup, payouts: readJson('report/payouts.json'), settings: r.settings, versions: r.versions };
+  return { generatedAt: r.generatedAt, measuredAt: r.measuredAt, checks: r.checks, echo: r.echo,
+    appFlows: r.flows && { undeclared: r.flows.undeclared, appDenied: r.flows.appDenied, appLedgers: (r.flows.ledgers ?? []).filter((l) => l.file.startsWith('ledger/') && !/^ledger\/leaks/.test(l.file)).length },
+     latency: r.latency && { n: r.latency.n, warmup: r.latency.warmup, flows: r.latency.flows.map((f) => ({ flow: f.flow, mixnet: f.mixnet, direct: f.direct, p50OverheadMs: f.p50OverheadMs, p50Ratio: f.p50Ratio })) }, tunnelSetup: r.tunnelSetup, exitHistory: (r.exitHistory ?? []).map(({ run, exitIp }) => ({ run, exitIp })),
+    bypass: r.bypass && { required: r.bypass.required, blockedAndLogged: r.bypass.blockedAndLogged, controlLeaked: r.bypass.controlLeaked, attempts: r.bypass.attempts.map(({ n, id, title, layer, enforce, control }) => ({ n, id, title, layer, enforce, control })) },
+    payouts: readJson('report/payouts.json'), settings: r.settings, versions: r.versions };
 }
 
 // ---------- http ----------
@@ -182,9 +186,11 @@ const STATIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/app.css': ['app.css', 'text/css; charset=utf-8'],
+  '/fonts/inter.woff2': ['fonts/inter.woff2', 'font/woff2'],
+  '/fonts/jetbrains-mono.woff2': ['fonts/jetbrains-mono.woff2', 'font/woff2'],
 };
 const SECURITY_HEADERS = {
-  'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'referrer-policy': 'no-referrer',
   'x-content-type-options': 'nosniff',
   'cross-origin-resource-policy': 'same-origin',
@@ -204,8 +210,8 @@ const server = http.createServer((req, res) => {
 
   if (req.method === 'GET' && STATIC[url.pathname]) {
     const [file, type] = STATIC[url.pathname];
-    let body = fs.readFileSync(path.join(PUBLIC, file), 'utf8');
-    if (file === 'index.html') body = body.replace('__RIPYU_TOKEN__', TOKEN);
+    let body = fs.readFileSync(path.join(PUBLIC, file));
+    if (file === 'index.html') body = body.toString('utf8').replace('__RIPYU_TOKEN__', TOKEN);
     return send(res, 200, body, type);
   }
   if (req.method === 'GET' && url.pathname === '/api/state') {

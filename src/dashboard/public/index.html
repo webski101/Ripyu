@@ -3,110 +3,378 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <meta name="ripyu-token" content="__RIPYU_TOKEN__">
-<title>Ripyu · local dashboard</title>
+<title>Ripyu · private payouts over the Nym mixnet</title>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <span class="logo" aria-hidden="true">◆</span>
-    <div>
-      <h1>Ripyu</h1>
-      <p class="sub">BNB Chain payouts over the Nym mixnet. Every network decision, live.</p>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="mark" viewBox="0 0 32 32">
+    <path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M9.5 19.5 13.5 12l5 8 4-7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="9.5" cy="19.5" r="1.9" fill="currentColor"/>
+    <circle cx="22.5" cy="12.5" r="1.9" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav-in">
+    <a class="logo" href="#top" aria-label="Ripyu, back to top">
+      <svg class="logo-mark" aria-hidden="true"><use href="#mark"/></svg>
+      <span>Ripyu</span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#live">Live</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#bypass">Bypass</a>
+      <a href="#latency">Latency</a>
+      <a href="#payouts">Payouts</a>
+      <a href="#flows">Flows</a>
+    </nav>
+    <div class="nav-status">
+      <span class="chip-s" id="guard-pill"><span class="dot"></span><span class="t">Guard …</span></span>
+      <span class="chip-s net"><span class="dot"></span>BSC testnet</span>
+      <span class="chip-s" id="stream-pill"><span class="dot"></span><span class="t">Connecting</span></span>
     </div>
-  </div>
-  <div class="status" id="status">
-    <span class="pill" id="guard-pill">guard …</span>
-    <span class="pill" id="stream-pill">stream connecting…</span>
-    <span class="pill muted" id="local-pill" title="This page loads nothing from outside this machine (Content-Security-Policy: 'self' only)">127.0.0.1 only · 0 external requests</span>
   </div>
 </header>
 
-<main>
-  <section class="card checks" aria-labelledby="checks-h">
-    <h2 id="checks-h">Routing report</h2>
-    <div id="checks" class="check-grid"></div>
-    <p class="meta" id="report-meta"></p>
-  </section>
-
-  <section class="card feed" aria-labelledby="feed-h">
-    <div class="card-head">
-      <h2 id="feed-h">Live decisions</h2>
-      <div class="counters" id="counters"></div>
+<main id="main">
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eb-dot"></span>Nym mixnet × BNB Chain · local console</p>
+      <h1 id="hero-h">Private payouts on BNB Chain, routed through the Nym mixnet.</h1>
+      <p class="lede">Ripyu sends every RPC call through the Nym mixnet. A fail-closed guard blocks any request that tries to skip it, and every decision lands in a hash-chained ledger. This page shows those decisions as they happen.</p>
+      <div class="cta">
+        <button class="btn btn-gold" data-task="leaks" data-scroll="live">Run the bypass suite</button>
+        <a class="btn btn-ghost" href="/report.md" target="_blank" rel="noreferrer">Read the routing report</a>
+      </div>
+      <p class="hero-note" id="ext-count">Requests from this page to anything outside 127.0.0.1: counting…</p>
     </div>
-    <div class="filters" role="group" aria-label="Filter decisions">
-      <button class="chip on" data-filter="all">All</button>
-      <button class="chip mixnet" data-filter="MIXNET">Mixnet</button>
-      <button class="chip clearnet" data-filter="CLEARNET_EXCEPTION">Clearnet exception</button>
-      <button class="chip deny" data-filter="DENY">Blocked</button>
-      <button class="chip journal" data-filter="journal">Payout journal</button>
+
+    <figure class="hero-fig">
+      <div class="route-card">
+        <div class="route-head">
+          <span class="rh-title">Route of one payout request</span>
+          <span class="rh-tag">Sphinx packets · 5 hops</span>
+        </div>
+        <svg id="route" class="route" viewBox="0 0 640 400" role="img" aria-labelledby="route-t route-d">
+          <title id="route-t">How a Ripyu request travels</title>
+          <desc id="route-d">From the Ripyu agent to a Nym entry gateway, through three layers of mix nodes, out of an exit gateway, to the BSC testnet RPC. A direct route from the agent to the internet is drawn crossed out: the guard blocks it.</desc>
+          <defs>
+            <radialGradient id="g-glow">
+              <stop offset="0" stop-color="#3ee0b0" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#3ee0b0" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="g-glow-gold">
+              <stop offset="0" stop-color="#f0b90b" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#f0b90b" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="g-route" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#f0b90b"/>
+              <stop offset=".25" stop-color="#3ee0b0"/>
+              <stop offset=".85" stop-color="#3ee0b0"/>
+              <stop offset="1" stop-color="#f0b90b"/>
+            </linearGradient>
+            <path id="r1" d="M76 190 L150 190 L245 110 L335 270 L425 190 L515 190 L568 190"/>
+            <path id="r2" d="M76 190 L150 190 L245 270 L335 110 L425 270 L515 190 L568 190"/>
+            <path id="c1" d="M245 190 L335 190 L425 110 L515 190"/>
+            <path id="c2" d="M150 190 L245 190 L335 110 L425 190"/>
+            <path id="c3" d="M245 270 L335 190 L425 270 L515 190"/>
+            <path id="c4" d="M150 190 L245 110 L335 190 L425 110"/>
+            <path id="rb" d="M48 218 C48 330 120 370 168 370"/>
+          </defs>
+
+          <!-- layer labels -->
+          <g class="lbl">
+            <text x="150" y="58">Entry</text>
+            <text x="245" y="58">Mix 1</text>
+            <text x="335" y="58">Mix 2</text>
+            <text x="425" y="58">Mix 3</text>
+            <text x="515" y="58">Exit</text>
+          </g>
+          <g class="lane">
+            <rect x="225" y="80" width="40" height="220" rx="20"/>
+            <rect x="315" y="80" width="40" height="220" rx="20"/>
+            <rect x="405" y="80" width="40" height="220" rx="20"/>
+          </g>
+
+          <!-- mesh -->
+          <g class="mesh">
+            <path d="M150 190 L245 110 M150 190 L245 190 M150 190 L245 270"/>
+            <path d="M245 110 L335 110 M245 110 L335 190 M245 110 L335 270 M245 190 L335 110 M245 190 L335 190 M245 190 L335 270 M245 270 L335 110 M245 270 L335 190 M245 270 L335 270"/>
+            <path d="M335 110 L425 110 M335 110 L425 190 M335 110 L425 270 M335 190 L425 110 M335 190 L425 190 M335 190 L425 270 M335 270 L425 110 M335 270 L425 190 M335 270 L425 270"/>
+            <path d="M425 110 L515 190 M425 190 L515 190 M425 270 L515 190"/>
+          </g>
+          <use href="#r1" class="route-line"/>
+          <use href="#r2" class="route-line faint"/>
+
+          <!-- blocked direct route -->
+          <use href="#rb" class="blocked-line"/>
+          <g class="blocked-x" transform="translate(88 336)">
+            <circle r="12"/>
+            <path d="M-4.5 -4.5 4.5 4.5 M4.5 -4.5 -4.5 4.5"/>
+          </g>
+          <g class="blocked-box">
+            <rect x="168" y="352" width="190" height="36" rx="10"/>
+            <text x="263" y="375">Direct to the internet · blocked</text>
+          </g>
+
+          <!-- nodes -->
+          <g class="node gw"><circle cx="150" cy="190" r="17"/></g>
+          <g class="node mix">
+            <circle cx="245" cy="110" r="12"/><circle cx="245" cy="190" r="12"/><circle cx="245" cy="270" r="12"/>
+            <circle cx="335" cy="110" r="12"/><circle cx="335" cy="190" r="12"/><circle cx="335" cy="270" r="12"/>
+            <circle cx="425" cy="110" r="12"/><circle cx="425" cy="190" r="12"/><circle cx="425" cy="270" r="12"/>
+          </g>
+          <g class="node mix on"><circle cx="245" cy="110" r="12"/><circle cx="335" cy="270" r="12"/><circle cx="425" cy="190" r="12"/></g>
+          <g class="node gw"><circle cx="515" cy="190" r="17"/></g>
+
+          <g class="ep agent">
+            <rect x="20" y="162" width="56" height="56" rx="14"/>
+            <use href="#mark" x="32" y="174" width="32" height="32"/>
+            <text x="48" y="148">Ripyu agent</text>
+          </g>
+          <g class="ep bsc">
+            <rect x="568" y="162" width="56" height="56" rx="14"/>
+            <text class="bsc-t" x="596" y="195">BSC</text>
+            <text x="596" y="148">Testnet RPC</text>
+          </g>
+
+          <!-- packets -->
+          <g class="pkt cover"><circle r="3"/><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#c1"/></animateMotion></g>
+          <g class="pkt cover"><circle r="3"/><animateMotion dur="3.1s" begin="-1.2s" repeatCount="indefinite"><mpath href="#c2"/></animateMotion></g>
+          <g class="pkt cover"><circle r="3"/><animateMotion dur="2.9s" begin="-0.4s" repeatCount="indefinite"><mpath href="#c3"/></animateMotion></g>
+          <g class="pkt cover"><circle r="3"/><animateMotion dur="3.4s" begin="-2s" repeatCount="indefinite"><mpath href="#c4"/></animateMotion></g>
+          <g class="pkt real"><circle class="halo" r="12"/><circle r="4.5"/><animateMotion dur="4.2s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></g>
+          <g class="pkt real"><circle class="halo" r="12"/><circle r="4.5"/><animateMotion dur="4.2s" begin="-2.1s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></g>
+          <g class="pkt bad"><circle r="4"/><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;0.5;0.5" keyTimes="0;0.6;1" calcMode="linear"><mpath href="#rb"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.6;0.75;1" dur="3s" repeatCount="indefinite"/></g>
+        </svg>
+        <ul class="route-key">
+          <li><span class="k k-real"></span>Your request</li>
+          <li><span class="k k-cover"></span>Cover traffic</li>
+          <li><span class="k k-bad"></span>Bypass attempt</li>
+        </ul>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ============ KPIs ============ -->
+  <section class="kpis" aria-label="Key results">
+    <div class="kpi"><div class="kv" id="k-undeclared">–</div><div class="kl">undeclared flows</div><div class="ks" id="k-undeclared-s">across all application ledgers</div></div>
+    <div class="kpi"><div class="kv" id="k-bypass">–</div><div class="kl">bypass attempts blocked</div><div class="ks" id="k-bypass-s">guard on</div></div>
+    <div class="kpi"><div class="kv" id="k-payouts">–</div><div class="kl">payouts confirmed</div><div class="ks" id="k-payouts-s">on BSC testnet</div></div>
+    <div class="kpi"><div class="kv" id="k-lat">–</div><div class="kl">slower per RPC call, worst p50</div><div class="ks" id="k-lat-s">mixnet vs direct</div></div>
+    <div class="kpi"><div class="kv" id="k-cover">–</div><div class="kl">cover traffic &amp; Poisson</div><div class="ks">never disabled</div></div>
+  </section>
+
+  <!-- ============ CHECKS ============ -->
+  <section class="sec" aria-labelledby="checks-h">
+    <div class="sec-head">
+      <p class="kicker">Routing report</p>
+      <h2 id="checks-h">The five checks the track asks for</h2>
+      <p class="sec-sub" id="report-meta"></p>
     </div>
-    <div class="table-wrap feed-wrap">
-      <table class="feed-table">
-        <thead><tr><th>Time (UTC)</th><th>Decision</th><th>Layer</th><th>Destination</th><th>Flow / reason</th><th>Ledger</th></tr></thead>
-        <tbody id="feed"></tbody>
-      </table>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <!-- ============ LIVE ============ -->
+  <section class="sec" id="live" aria-labelledby="live-h">
+    <div class="sec-head">
+      <p class="kicker">Live</p>
+      <h2 id="live-h">Every network decision, as it is written to the ledger</h2>
+      <p class="sec-sub">Mixnet, a declared clearnet exception, or blocked. Payout journal events appear too. Each button below runs a guarded child process that writes its own ledger, so its decisions stream in here.</p>
+    </div>
+    <div class="live-grid">
+      <div class="card feed-card">
+        <div class="card-top">
+          <div class="filters" role="group" aria-label="Filter decisions">
+            <button class="fchip on" data-filter="all" aria-pressed="true">All <span class="n" id="n-all">0</span></button>
+            <button class="fchip c-mix" data-filter="MIXNET" aria-pressed="false"><span class="sw"></span>Mixnet <span class="n" id="n-MIXNET">0</span></button>
+            <button class="fchip c-clear" data-filter="CLEARNET_EXCEPTION" aria-pressed="false"><span class="sw"></span>Clearnet <span class="n" id="n-CLEARNET_EXCEPTION">0</span></button>
+            <button class="fchip c-deny" data-filter="DENY" aria-pressed="false"><span class="sw"></span>Blocked <span class="n" id="n-DENY">0</span></button>
+            <button class="fchip c-jour" data-filter="journal" aria-pressed="false"><span class="sw"></span>Journal <span class="n" id="n-journal">0</span></button>
+          </div>
+        </div>
+        <div class="feed-scroll" tabindex="0" aria-label="Decision stream">
+          <table class="feed stack">
+            <thead><tr><th>Time (UTC) · ledger</th><th>Decision</th><th>Destination</th><th>Flow · reason</th></tr></thead>
+            <tbody id="feed"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card run-card">
+        <h3 class="card-h">Run</h3>
+        <div class="actions">
+          <button class="act" data-task="leaks">
+            <span class="act-ico ico-shield" aria-hidden="true"></span>
+            <span class="act-t">Bypass suite</span>
+            <span class="act-d">13 ways to skip the mixnet. All must be blocked.</span>
+          </button>
+          <button class="act" data-task="payout-dry">
+            <span class="act-ico ico-sign" aria-hidden="true"></span>
+            <span class="act-t">Payout dry run</span>
+            <span class="act-d">Plans and signs today's payouts, sends nothing.</span>
+          </button>
+          <button class="act act-gold" data-task="payout" data-confirm="Send today's payouts on BSC testnet? Payees already paid today are skipped.">
+            <span class="act-ico ico-send" aria-hidden="true"></span>
+            <span class="act-t">Run payouts</span>
+            <span class="act-d">BSC testnet, journaled, daily cap enforced.</span>
+          </button>
+          <button class="act" data-task="verify">
+            <span class="act-ico ico-chain" aria-hidden="true"></span>
+            <span class="act-t">Verify ledgers</span>
+            <span class="act-d">Recompute every SHA-256 hash chain.</span>
+          </button>
+        </div>
+        <div class="term">
+          <div class="term-bar">
+            <span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title" id="task-title">No task running</span>
+            <span class="tstate" id="task-state">idle</span>
+          </div>
+          <pre class="console" id="console" aria-live="polite" tabindex="0"></pre>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="card actions" aria-labelledby="actions-h">
-    <h2 id="actions-h">Run</h2>
-    <p class="meta">Each button starts a guarded child process: the guard is forced on, and the run writes its own ledger, which appears in the live feed.</p>
-    <div class="buttons" id="buttons">
-      <button class="btn" data-task="leaks">Run bypass suite</button>
-      <button class="btn" data-task="payout-dry">Payout dry run</button>
-      <button class="btn primary" data-task="payout" data-confirm="Send today's payouts on BSC testnet? Payees already paid today are skipped.">Run payouts</button>
-      <button class="btn" data-task="verify">Verify ledgers</button>
+  <!-- ============ PRIVACY ============ -->
+  <section class="sec" id="privacy" aria-labelledby="privacy-h">
+    <div class="sec-head">
+      <p class="kicker">Network privacy</p>
+      <h2 id="privacy-h">What the other side sees</h2>
+      <p class="sec-sub">Two IP echo services were asked "who is calling?" once directly and once through the mixnet. Your IP is shown as its first two octets plus a salted SHA-256 commitment; the mixnet exit is shown in full.</p>
     </div>
-    <div class="console-head"><span id="task-title">No task running</span><span id="task-state" class="pill muted">idle</span></div>
-    <pre class="console" id="console" aria-live="polite"></pre>
-  </section>
-
-  <section class="card wide" aria-labelledby="flows-h">
-    <h2 id="flows-h">Declared flows</h2>
-    <p class="meta" id="flows-meta"></p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Flow</th><th>Destination</th><th>Route</th><th>Profiles</th><th class="num">Mixnet</th><th class="num">Clearnet</th><th class="num">Blocked</th><th>Purpose / why clearnet</th></tr></thead>
-        <tbody id="flows"></tbody>
-      </table>
+    <div class="ip-grid">
+      <div class="ip-card ip-direct">
+        <p class="ip-k">Without Ripyu</p>
+        <p class="ip-v mono" id="ip-direct">–</p>
+        <p class="ip-d">Your own IP. Every RPC provider and the network between you would see it next to your wallet address.</p>
+        <p class="ip-c mono" id="ip-commit"></p>
+      </div>
+      <div class="ip-arrow" aria-hidden="true"></div>
+      <div class="ip-card ip-mix">
+        <p class="ip-k">With Ripyu</p>
+        <p class="ip-v mono" id="ip-mix">–</p>
+        <p class="ip-d">A Nym exit gateway. No single node on the way knows both who you are and what you asked for.</p>
+        <p class="ip-c" id="ip-checks"></p>
+      </div>
+    </div>
+    <div class="card exits">
+      <h3 class="card-h">Exit IP on each recorded run</h3>
+      <ol class="exit-list" id="exits"></ol>
     </div>
   </section>
 
-  <section class="card" aria-labelledby="echo-h">
-    <h2 id="echo-h">Who sees which IP</h2>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Echo service</th><th>Direct</th><th>Through the mixnet</th><th>Check</th></tr></thead>
-      <tbody id="echo"></tbody>
-    </table></div>
-    <p class="meta">The direct IP is this machine's: shown as two octets plus a salted SHA-256 commitment. The mixnet exit IP is shown in full.</p>
+  <!-- ============ BYPASS ============ -->
+  <section class="sec" id="bypass" aria-labelledby="bypass-h">
+    <div class="sec-head">
+      <p class="kicker">Fail-closed</p>
+      <h2 id="bypass-h">13 ways a request could skip the mixnet</h2>
+      <p class="sec-sub" id="bypass-meta">Each attempt ran twice: with the guard enforcing, and with it off as a control to prove the attempt is real.</p>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="bypass stack">
+          <thead><tr><th>#</th><th>Attempt</th><th>Layer</th><th>Guard on</th><th>Guard off (control)</th></tr></thead>
+          <tbody id="bypass-rows"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
-  <section class="card" aria-labelledby="lat-h">
-    <h2 id="lat-h">Latency (ms, p50 · p95)</h2>
-    <div id="latency" class="bars"></div>
-    <p class="meta" id="latency-meta"></p>
+  <!-- ============ LATENCY ============ -->
+  <section class="sec" id="latency" aria-labelledby="lat-h">
+    <div class="sec-head">
+      <p class="kicker">Cost of privacy</p>
+      <h2 id="lat-h">Latency, mixnet vs direct</h2>
+      <p class="sec-sub" id="latency-meta"></p>
+    </div>
+    <div class="card chart-card">
+      <div class="chart-top">
+        <ul class="legend" aria-label="Legend">
+          <li><span class="sw sw-mix"></span>Through the mixnet</li>
+          <li><span class="sw sw-dir"></span>Direct</li>
+          <li><span class="sw sw-p95"></span>p95</li>
+        </ul>
+        <span class="chart-unit">Bar = p50 in ms</span>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="axis" id="axis" aria-hidden="true"></div>
+      <div class="tip" id="tip" role="status" hidden></div>
+      <details class="as-table">
+        <summary>Show the numbers as a table</summary>
+        <div class="table-wrap">
+          <table class="stack">
+            <thead><tr><th>Call</th><th>Route</th><th class="num">p50</th><th class="num">p95</th><th class="num">min</th><th class="num">max</th><th class="num">OK / N</th></tr></thead>
+            <tbody id="lat-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
   </section>
 
-  <section class="card wide" aria-labelledby="pay-h">
-    <h2 id="pay-h">Payouts on BSC testnet</h2>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Day</th><th>Payout</th><th>Payee</th><th>Status</th><th>Block</th><th>Transaction</th></tr></thead>
-      <tbody id="payouts"></tbody>
-    </table></div>
-    <p class="meta" id="payouts-meta"></p>
+  <!-- ============ PAYOUTS ============ -->
+  <section class="sec" id="payouts" aria-labelledby="pay-h">
+    <div class="sec-head">
+      <p class="kicker">On-chain</p>
+      <h2 id="pay-h">Payouts on BSC testnet</h2>
+      <p class="sec-sub" id="payouts-meta"></p>
+    </div>
+    <div class="pay-list" id="pay-list"></div>
   </section>
 
-  <section class="card wide" aria-labelledby="ledgers-h">
-    <h2 id="ledgers-h">Ledgers (SHA-256 hash chains)</h2>
-    <div class="table-wrap"><table>
-      <thead><tr><th>File</th><th class="num">Entries</th><th>Verified</th><th>Root hash</th></tr></thead>
-      <tbody id="ledgers"></tbody>
-    </table></div>
-    <p class="meta"><a href="/report.md" target="_blank" rel="noreferrer">Full routing report (Markdown)</a></p>
+  <!-- ============ FLOWS ============ -->
+  <section class="sec" id="flows" aria-labelledby="flows-h">
+    <div class="sec-head">
+      <p class="kicker">Manifest</p>
+      <h2 id="flows-h">Declared network flows</h2>
+      <p class="sec-sub" id="flows-meta"></p>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="flows stack">
+          <thead><tr><th>Flow · destination</th><th>Route</th><th class="num">Mixnet</th><th class="num">Clearnet</th><th class="num">Blocked</th><th>Purpose</th></tr></thead>
+          <tbody id="flows-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEDGERS ============ -->
+  <section class="sec" id="ledgers-sec" aria-labelledby="ledgers-h">
+    <div class="sec-head">
+      <p class="kicker">Evidence</p>
+      <h2 id="ledgers-h">Hash-chained ledgers</h2>
+      <p class="sec-sub">Each entry includes the SHA-256 of the one before it, so editing or deleting any line breaks every hash after it. The server re-verifies all of them on each load.</p>
+    </div>
+    <div class="ledger-grid" id="ledgers"></div>
   </section>
 </main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <svg class="logo-mark" aria-hidden="true"><use href="#mark"/></svg>
+      <div>
+        <p class="fb-t">Ripyu</p>
+        <p class="fb-d">Private payouts on BNB Chain over the Nym mixnet. Built for the BNB Privacy Hackathon, Nym track.</p>
+      </div>
+    </div>
+    <div class="foot-meta">
+      <p id="versions"></p>
+      <p>Served from 127.0.0.1 only. Content-Security-Policy: <span class="mono">'self'</span>. Fonts bundled (Inter, JetBrains Mono; SIL OFL).</p>
+      <p><a href="/report.md" target="_blank" rel="noreferrer">Routing report (Markdown)</a></p>
+    </div>
+  </div>
+</footer>
 <script src="/app.js"></script>
 </body>
 </html>

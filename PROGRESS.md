@@ -7,7 +7,7 @@
 | 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
-| 5. Dashboard | **BUILT, awaiting the check on the developer's machine**: 82/82 tests pass; headless Chromium: 0 external requests, 0 CSP errors |
+| 5. Dashboard | **BUILT and redesigned, awaiting the check on the developer's machine**: 83/83 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
 | 6–7 | not started |
 
 ## Phase 5: Dashboard (`npm run dashboard`)
@@ -32,6 +32,23 @@
 - **Local web security:** Host must be `127.0.0.1:<port>` or `localhost:<port>` (DNS rebinding gets 421).
   Actions need a same-site Origin plus a per-run token embedded in the page (CSRF gets 403).
 
+### Redesign (after review: "a standard, beautiful web3 site")
+- Dark web3 layout: sticky nav with guard, network and stream status; a hero with a headline built from the
+  report (`13 of 13 bypasses blocked`) and an animated route diagram (agent → entry → 3 mix layers → exit →
+  BSC RPC, cover traffic, the blocked direct route); a KPI strip; check cards; live feed next to the Run panel
+  and console; "what the other side sees" IP cards plus the exit IP of every recorded run; the 13 bypass
+  attempts (guard on vs control); a latency chart (p50 bars, p95 markers, hover/focus tooltips, legend, table
+  view); payout cards with exact wei amounts; flows; ledger cards.
+- The page counts its own outside requests with the browser's Resource Timing and shows the number in the hero.
+- Fonts are bundled (`src/dashboard/public/fonts/`, Inter and JetBrains Mono, SIL OFL licences included) and
+  served by the dashboard; the CSP gained only `font-src 'self'`. Still no inline script or style.
+- Chart colours (mixnet `#1aae8c`, direct `#8f80ff`) pass the dataviz palette validator on the `#0c1018` surface.
+- Every number shown comes from `report/report.json`, `report/payouts.json` or the ledgers, at the precision
+  they were recorded (the latency KPI shows the worst ratio, 3.53×, not a rounded one).
+- Motion stops under `prefers-reduced-motion`; tables stack on phones; targets are at least 40–44 px.
+- Checked again here: bypass suite (no tunnel) and verify run from the page buttons, 16 DENY rows streamed
+  in, 0 external requests. The container run files were deleted.
+
 ### How the buttons run code: guarded children (`src/guard/children.js`)
 The guard denies every child process. The one exception, in the **dashboard profile only**, is Node itself
 running a `.js` script inside the repository (not node_modules). The guard rewrites that call to
@@ -53,13 +70,13 @@ test: argv off, env off and an argv profile switch all stay `enforce`/`agent`, a
   in the live feed. The files from this container run were deleted (no tunnel here, so they are not evidence).
 - curl checks: wrong Host gives 421, no token 403, foreign Origin 403.
 
-### Tests: 82/82 (`test/children.test.js`, `test/dashboard.test.js`)
+### Tests: 83/83 (`test/children.test.js`, `test/dashboard.test.js`)
 - The guarded-child rule: allowed and denied cases.
 - End to end in the dashboard profile: curl and `node -e` denied; a guarded child's own guard blocks its
   undeclared fetch and logs it as `agent`/`enforce`.
 - The worker-argv hole.
 - The server: CSP, no external URL loads, no inline script or style, no `innerHTML`, Host/Origin/token
-  checks, and a verify task streamed over SSE to exit code 0.
+  checks, a verify task streamed over SSE to exit code 0, and the bundled fonts (no font CDN, no external `url()`).
 
 ### Acceptance (to run on the developer's machine)
 Open the dashboard, open the browser's Network tab, run the bypass suite (with the tunnel) and a payout

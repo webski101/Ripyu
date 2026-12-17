@@ -41,6 +41,15 @@ test('page: strict CSP, no external URLs in what the page loads', async () => {
   assert.ok(!/innerHTML|insertAdjacentHTML|document\.write/.test(js), 'data is rendered as text only');
 });
 
+test('fonts are bundled and served by this server (no font CDN)', async () => {
+  const res = await fetch(`${base}/fonts/inter.woff2`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'font/woff2');
+  assert.match(res.headers.get('content-security-policy'), /font-src 'self'/);
+  const css = await (await fetch(`${base}/app.css`)).text();
+  assert.ok(!/url\((["']?)(https?:)?\/\//.test(css), 'no external url() in the stylesheet');
+});
+
 test('DNS rebinding and CSRF are refused', async () => {
   const t = await token();
   const port = new URL(base).port;
