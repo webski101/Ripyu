@@ -78,6 +78,17 @@ test: argv off, env off and an argv profile switch all stay `enforce`/`agent`, a
 - The server: CSP, no external URL loads, no inline script or style, no `innerHTML`, Host/Origin/token
   checks, a verify task streamed over SSE to exit code 0, and the bundled fonts (no font CDN, no external `url()`).
 
+### Developer's machine, 2026-12-17 (Windows, Node v24.14.1)
+- `npm test`: 82/83. The concurrent-worker ledger test now passes on Windows (the lock fix works).
+  The one failure was in the test, not the code: it expected `ledger/agent.jsonl`, and Windows prints
+  `ledger\agent.jsonl`. The verify task itself exited 0 with every ledger OK. Fixed: the test accepts both separators.
+- Bypass suite run from the dashboard, through the real tunnel (setup 18155.3 ms, cover traffic and Poisson on):
+  13/13 blocked and logged, extras 3/3, mixnet exit 148.113.203.3 (`ledger/leaks-dashboard.jsonl`,
+  `report/leaks-dashboard.json`). No real IP in either file (checked).
+- `npm run verify-ledger`: all 7 OK, including the new `ledger/leaks-dashboard.jsonl` (33 entries).
+- Still to do: a payout dry run from the dashboard (no `ledger/agent-dry-dashboard.jsonl` yet) and a look
+  at the browser's Network tab.
+
 ### Acceptance (to run on the developer's machine)
 Open the dashboard, open the browser's Network tab, run the bypass suite (with the tunnel) and a payout
 dry run, and confirm every request goes to 127.0.0.1. `npm test` there also confirms the Windows ledger-lock fix.

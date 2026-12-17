@@ -96,7 +96,7 @@ test('a task runs as a guarded child and its output arrives over the stream', as
   assert.equal(events[0].type, 'backlog');
   const task = events.filter((e) => e.type === 'task').map((e) => e.data);
   assert.equal(task[0].type, 'start');
-  assert.ok(task.some((t) => t.type === 'line' && /^OK {3}ledger\/agent\.jsonl/.test(t.line)), JSON.stringify(task));
+  assert.ok(task.some((t) => t.type === 'line' && /^OK {3}ledger[\\/]agent\.jsonl/.test(t.line)), JSON.stringify(task));
   assert.deepEqual(task.at(-1).exitCode, 0);
   const flows = await (await fetch(`${base}/api/flows`)).json();
   assert.ok(flows.flows.length >= 13 && flows.ledgers.every((l) => l.verified));
