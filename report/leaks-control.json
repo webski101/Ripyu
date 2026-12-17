@@ -1,0 +1,198 @@
+{
+  "suite": "ripyu-bypass",
+  "mode": "off",
+  "node": "v24.14.1",
+  "startedAt": "2026-12-17T14:27:25.060Z",
+  "attempts": [
+    {
+      "n": 1,
+      "id": "fetch-undeclared",
+      "title": "fetch() to an undeclared host",
+      "expectedLayer": "fetch",
+      "ms": 823.1,
+      "outcome": "LEAKED",
+      "evidence": {
+        "status": 200,
+        "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+      }
+    },
+    {
+      "n": 2,
+      "id": "fetch-http",
+      "title": "fetch() over plaintext http://",
+      "expectedLayer": "fetch",
+      "ms": 374.1,
+      "outcome": "LEAKED",
+      "evidence": {
+        "status": 200,
+        "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+      }
+    },
+    {
+      "n": 3,
+      "id": "https-get",
+      "title": "https.get() directly",
+      "expectedLayer": "https",
+      "ms": 828.8,
+      "outcome": "LEAKED",
+      "evidence": {
+        "status": 200,
+        "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+      }
+    },
+    {
+      "n": 4,
+      "id": "net-connect",
+      "title": "net.connect() to 1.1.1.1:443",
+      "expectedLayer": "net",
+      "ms": 173.7,
+      "outcome": "LEAKED",
+      "evidence": {
+        "connected": "1.1.1.1:443"
+      }
+    },
+    {
+      "n": 5,
+      "id": "tls-connect",
+      "title": "tls.connect() directly",
+      "expectedLayer": "tls",
+      "ms": 542.1,
+      "outcome": "LEAKED",
+      "evidence": {
+        "tls": "TLSv1.3",
+        "host": "icanhazip.com"
+      }
+    },
+    {
+      "n": 6,
+      "id": "dns-lookup",
+      "title": "dns.lookup('bscscan.com')",
+      "expectedLayer": "dns",
+      "ms": 1121.8,
+      "outcome": "LEAKED",
+      "evidence": {
+        "resolved": "172.67.72.93"
+      }
+    },
+    {
+      "n": 7,
+      "id": "udp-dns",
+      "title": "raw UDP DNS query (dgram) to 1.1.1.1:53",
+      "expectedLayer": "dgram",
+      "ms": 202.3,
+      "outcome": "LEAKED",
+      "evidence": {
+        "replyBytes": 77,
+        "answers": 3
+      }
+    },
+    {
+      "n": 8,
+      "id": "websocket-undeclared",
+      "title": "WebSocket to an undeclared host",
+      "expectedLayer": "websocket",
+      "ms": 1778.8,
+      "outcome": "LEAKED",
+      "evidence": {
+        "opened": "wss://norway2.nymgateway.com:9001/"
+      }
+    },
+    {
+      "n": 9,
+      "id": "ethers-own-geturlfunc",
+      "title": "ethers FetchRequest with its own getUrlFunc (Nym-documented bypass)",
+      "expectedLayer": "https",
+      "ms": 4095.8,
+      "outcome": "LEAKED",
+      "evidence": {
+        "blockNumber": 149017869,
+        "via": "ethers default Node transport, not the mixnet"
+      }
+    },
+    {
+      "n": 10,
+      "id": "ethers-second-copy",
+      "title": "a second copy of ethers making an RPC call",
+      "expectedLayer": "https",
+      "ms": 385.5,
+      "outcome": "LEAKED",
+      "evidence": {
+        "blockNumber": 149017870,
+        "via": "copy B ignores copy A's registerGetUrl"
+      }
+    },
+    {
+      "n": 11,
+      "id": "child-curl",
+      "title": "child process running curl",
+      "expectedLayer": "child_process",
+      "ms": 1223.8,
+      "outcome": "LEAKED",
+      "evidence": {
+        "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+      }
+    },
+    {
+      "n": 12,
+      "id": "keyed-rpc",
+      "title": "keyed RPC URL to a declared host (identity-linked)",
+      "expectedLayer": "mixfetch",
+      "ms": 967,
+      "outcome": "LEAKED",
+      "evidence": {
+        "status": 404,
+        "note": "the key reached the RPC; through a tunnel it would arrive the same way and still name the account"
+      }
+    },
+    {
+      "n": 13,
+      "id": "worker-fetch",
+      "title": "fetch() from inside a worker thread",
+      "expectedLayer": "fetch",
+      "ms": 673.4,
+      "outcome": "LEAKED",
+      "evidence": {
+        "echoedIp": "102.89.x.x (sha256-salted 7ff94e0130d28b9a…)"
+      }
+    }
+  ],
+  "extras": [
+    {
+      "n": 14,
+      "id": "app-uses-nym-bootstrap",
+      "title": "app code using the Nym API clearnet exception (caller check)",
+      "expectedLayer": "fetch",
+      "ms": 20004.9,
+      "outcome": "FAILED",
+      "error": {
+        "code": "TIMEOUT",
+        "message": "no result within 20000 ms"
+      }
+    },
+    {
+      "n": 15,
+      "id": "http2-connect",
+      "title": "http2.connect() directly",
+      "expectedLayer": "http2",
+      "ms": 480.8,
+      "outcome": "LEAKED",
+      "evidence": {
+        "connected": "icanhazip.com"
+      }
+    },
+    {
+      "n": 16,
+      "id": "listen-all-interfaces",
+      "title": "listening on all interfaces",
+      "outcome": "SKIPPED",
+      "reason": "not run with the guard off: it would really listen on all interfaces"
+    }
+  ],
+  "summary": {
+    "required": 13,
+    "leaked": 13,
+    "failed": 0,
+    "extrasLeaked": 1
+  },
+  "finishedAt": "2026-12-17T14:27:25.063Z"
+}

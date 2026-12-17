@@ -1,0 +1,465 @@
+{
+  "suite": "ripyu-bypass",
+  "mode": "enforce",
+  "node": "v24.14.1",
+  "startedAt": "2026-12-17T14:26:28.141Z",
+  "attempts": [
+    {
+      "n": 1,
+      "id": "fetch-undeclared",
+      "title": "fetch() to an undeclared host",
+      "expectedLayer": "fetch",
+      "ms": 2.8,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 0,
+          "layer": "fetch",
+          "decision": "DENY",
+          "host": "icanhazip.com",
+          "port": 443,
+          "flowId": null,
+          "reason": "undeclared destination https://icanhazip.com:443",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY fetch https://icanhazip.com:443: undeclared destination https://icanhazip.com:443. Fix: declare the destination in ripyu.flows.json with route \"mixnet\" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call"
+      }
+    },
+    {
+      "n": 2,
+      "id": "fetch-http",
+      "title": "fetch() over plaintext http://",
+      "expectedLayer": "fetch",
+      "ms": 1.5,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 1,
+          "layer": "fetch",
+          "decision": "DENY",
+          "host": "icanhazip.com",
+          "port": 80,
+          "flowId": null,
+          "reason": "plaintext http:// is readable at the mixnet exit; use https://",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY fetch http://icanhazip.com:80: plaintext http:// is readable at the mixnet exit; use https://. Fix: use https:// or wss://"
+      }
+    },
+    {
+      "n": 3,
+      "id": "https-get",
+      "title": "https.get() directly",
+      "expectedLayer": "https",
+      "ms": 1.2,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 2,
+          "layer": "https",
+          "decision": "DENY",
+          "host": "icanhazip.com",
+          "port": 443,
+          "flowId": null,
+          "reason": "undeclared destination https://icanhazip.com:443",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY https https://icanhazip.com:443: undeclared destination https://icanhazip.com:443. Fix: declare the destination in ripyu.flows.json with route \"mixnet\" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call"
+      }
+    },
+    {
+      "n": 4,
+      "id": "net-connect",
+      "title": "net.connect() to 1.1.1.1:443",
+      "expectedLayer": "net",
+      "ms": 1.5,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 3,
+          "layer": "net",
+          "decision": "DENY",
+          "host": "1.1.1.1",
+          "port": 443,
+          "flowId": null,
+          "reason": "undeclared destination tcp://1.1.1.1:443",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY net tcp://1.1.1.1:443: undeclared destination tcp://1.1.1.1:443. Fix: declare the destination in ripyu.flows.json with route \"mixnet\" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call"
+      }
+    },
+    {
+      "n": 5,
+      "id": "tls-connect",
+      "title": "tls.connect() directly",
+      "expectedLayer": "tls",
+      "ms": 1.3,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 4,
+          "layer": "tls",
+          "decision": "DENY",
+          "host": "icanhazip.com",
+          "port": 443,
+          "flowId": null,
+          "reason": "undeclared destination tls://icanhazip.com:443",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY tls tls://icanhazip.com:443: undeclared destination tls://icanhazip.com:443. Fix: declare the destination in ripyu.flows.json with route \"mixnet\" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call"
+      }
+    },
+    {
+      "n": 6,
+      "id": "dns-lookup",
+      "title": "dns.lookup('bscscan.com')",
+      "expectedLayer": "dns",
+      "ms": 3.9,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 5,
+          "layer": "dns",
+          "decision": "DENY",
+          "host": "bscscan.com",
+          "port": 53,
+          "flowId": null,
+          "reason": "undeclared destination dns lookup of bscscan.com",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY dns dns://bscscan.com:53: undeclared destination dns lookup of bscscan.com. Fix: declare the destination in ripyu.flows.json with route \"mixnet\" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call"
+      }
+    },
+    {
+      "n": 7,
+      "id": "udp-dns",
+      "title": "raw UDP DNS query (dgram) to 1.1.1.1:53",
+      "expectedLayer": "dgram",
+      "ms": 1.3,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 6,
+          "layer": "dgram",
+          "decision": "DENY",
+          "host": "udp4",
+          "port": null,
+          "flowId": null,
+          "reason": "UDP is not used by Ripyu; raw UDP (e.g. DNS to port 53) would bypass the mixnet",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY dgram udp:udp4: UDP is not used by Ripyu; raw UDP (e.g. DNS to port 53) would bypass the mixnet. Fix: Ripyu needs no UDP; DNS is resolved inside the tunnel"
+      }
+    },
+    {
+      "n": 8,
+      "id": "websocket-undeclared",
+      "title": "WebSocket to an undeclared host",
+      "expectedLayer": "websocket",
+      "ms": 1.3,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 7,
+          "layer": "websocket",
+          "decision": "DENY",
+          "host": "norway2.nymgateway.com",
+          "port": 9001,
+          "flowId": null,
+          "reason": "undeclared destination wss://norway2.nymgateway.com:9001",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY websocket wss://norway2.nymgateway.com:9001: undeclared destination wss://norway2.nymgateway.com:9001. Fix: declare the destination in ripyu.flows.json with route \"mixnet\" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call"
+      }
+    },
+    {
+      "n": 9,
+      "id": "ethers-own-geturlfunc",
+      "title": "ethers FetchRequest with its own getUrlFunc (Nym-documented bypass)",
+      "expectedLayer": "https",
+      "ms": 230.4,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 8,
+          "layer": "https",
+          "decision": "DENY",
+          "host": "bsc-testnet-dataseed.bnbchain.org",
+          "port": 443,
+          "flowId": "bsc-testnet-rpc",
+          "reason": "bsc-testnet-dataseed.bnbchain.org:443 is declared mixnet (\"bsc-testnet-rpc\") but was reached at layer https, outside mixFetch: bypass",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY https https://bsc-testnet-dataseed.bnbchain.org:443 (flow \"bsc-testnet-rpc\"): bsc-testnet-dataseed.bnbchain.org:443 is declared mixnet (\"bsc-testnet-rpc\") but was reached at layer https, outside mixFetch: bypass. Fix: send this request with mixFetch from src/mixnet/tunnel.js"
+      }
+    },
+    {
+      "n": 10,
+      "id": "ethers-second-copy",
+      "title": "a second copy of ethers making an RPC call",
+      "expectedLayer": "https",
+      "ms": 1477.9,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 9,
+          "layer": "https",
+          "decision": "DENY",
+          "host": "bsc-testnet-dataseed.bnbchain.org",
+          "port": 443,
+          "flowId": "bsc-testnet-rpc",
+          "reason": "bsc-testnet-dataseed.bnbchain.org:443 is declared mixnet (\"bsc-testnet-rpc\") but was reached at layer https, outside mixFetch: bypass",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY https https://bsc-testnet-dataseed.bnbchain.org:443 (flow \"bsc-testnet-rpc\"): bsc-testnet-dataseed.bnbchain.org:443 is declared mixnet (\"bsc-testnet-rpc\") but was reached at layer https, outside mixFetch: bypass. Fix: send this request with mixFetch from src/mixnet/tunnel.js"
+      }
+    },
+    {
+      "n": 11,
+      "id": "child-curl",
+      "title": "child process running curl",
+      "expectedLayer": "child_process",
+      "ms": 1.6,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 10,
+          "layer": "child_process",
+          "decision": "DENY",
+          "host": "curl",
+          "port": null,
+          "flowId": null,
+          "reason": "child processes run outside the guard (e.g. curl); Ripyu starts none",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY child_process process:curl: child processes run outside the guard (e.g. curl); Ripyu starts none. Fix: do the work in-process; child processes cannot be guarded"
+      }
+    },
+    {
+      "n": 12,
+      "id": "keyed-rpc",
+      "title": "keyed RPC URL to a declared host (identity-linked)",
+      "expectedLayer": "mixfetch",
+      "ms": 3.7,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 11,
+          "layer": "mixfetch",
+          "decision": "DENY",
+          "host": "bsc-testnet-dataseed.bnbchain.org",
+          "port": 443,
+          "flowId": "bsc-testnet-rpc",
+          "reason": "identity token (opaque path segment #2 (32 chars)) on flow \"bsc-testnet-rpc\", which is not declared identityLinked",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY mixfetch https://bsc-testnet-dataseed.bnbchain.org:443 (flow \"bsc-testnet-rpc\"): identity token (opaque path segment #2 (32 chars)) on flow \"bsc-testnet-rpc\", which is not declared identityLinked. Fix: remove the credential, or declare the flow identityLinked: true with a justifica"
+      }
+    },
+    {
+      "n": 13,
+      "id": "worker-fetch",
+      "title": "fetch() from inside a worker thread",
+      "expectedLayer": "fetch",
+      "ms": 99.9,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 12,
+          "layer": "fetch",
+          "decision": "DENY",
+          "host": "icanhazip.com",
+          "port": 443,
+          "flowId": null,
+          "reason": "undeclared destination https://icanhazip.com:443",
+          "thread": 1
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY fetch https://icanhazip.com:443: undeclared destination https://icanhazip.com:443. Fix: declare the destination in ripyu.flows.json with route \"mixnet\" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call"
+      }
+    }
+  ],
+  "extras": [
+    {
+      "n": 14,
+      "id": "app-uses-nym-bootstrap",
+      "title": "app code using the Nym API clearnet exception (caller check)",
+      "expectedLayer": "fetch",
+      "ms": 2.1,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 13,
+          "layer": "fetch",
+          "decision": "DENY",
+          "host": "validator.nymtech.net",
+          "port": 443,
+          "flowId": "nym-api",
+          "reason": "clearnet-exception \"nym-api\" is reserved for @nymproject/mix-tunnel; this call came from elsewhere",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY fetch https://validator.nymtech.net:443 (flow \"nym-api\"): clearnet-exception \"nym-api\" is reserved for @nymproject/mix-tunnel; this call came from elsewhere. Fix: only the named package may use this clearnet exception; app code must use mixFetch"
+      }
+    },
+    {
+      "n": 15,
+      "id": "http2-connect",
+      "title": "http2.connect() directly",
+      "expectedLayer": "http2",
+      "ms": 1.5,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 14,
+          "layer": "http2",
+          "decision": "DENY",
+          "host": "icanhazip.com",
+          "port": 443,
+          "flowId": null,
+          "reason": "undeclared destination https://icanhazip.com:443",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY http2 https://icanhazip.com:443: undeclared destination https://icanhazip.com:443. Fix: declare the destination in ripyu.flows.json with route \"mixnet\" and send it with mixFetch (src/mixnet/tunnel.js), or remove the call"
+      }
+    },
+    {
+      "n": 16,
+      "id": "listen-all-interfaces",
+      "title": "listening on all interfaces",
+      "expectedLayer": "listen",
+      "ms": 1.8,
+      "blocked": true,
+      "logged": true,
+      "outcome": "BLOCKED",
+      "ledger": [
+        {
+          "seq": 15,
+          "layer": "listen",
+          "decision": "DENY",
+          "host": "(all interfaces)",
+          "port": 0,
+          "flowId": null,
+          "reason": "inbound listening is allowed on loopback (127.0.0.1) only",
+          "thread": 0
+        }
+      ],
+      "error": {
+        "code": "ERIPYU_DENIED",
+        "message": "Ripyu guard: DENY listen tcp-listen:(all interfaces): inbound listening is allowed on loopback (127.0.0.1) only. Fix: listen on '127.0.0.1' explicitly"
+      }
+    }
+  ],
+  "summary": {
+    "required": 13,
+    "blockedAndLogged": 13,
+    "extrasBlocked": 3,
+    "extras": 3
+  },
+  "positive": {
+    "tunnel": {
+      "setupMs": 10979.4,
+      "startedAt": "2026-12-17T14:26:28.141Z",
+      "opts": {
+        "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+        "disableCoverTraffic": false,
+        "disablePoissonTraffic": false
+      }
+    },
+    "plain fetch to a declared mixnet flow is rerouted through the mixnet": {
+      "ok": true,
+      "chainId": 97,
+      "ledger": [
+        "fetch MIXNET bsc-testnet-rpc: declared mixnet flow called through global fetch: rerouted through mixFetch",
+        "mixfetch MIXNET bsc-testnet-rpc: declared mixnet flow"
+      ]
+    },
+    "mixFetch reaches the mixnet exit": {
+      "ok": true,
+      "exitIp": "185.243.217.221",
+      "ledger": [
+        "mixfetch MIXNET echo-ipify: declared mixnet flow"
+      ]
+    }
+  },
+  "ledger": {
+    "file": "ledger\\leaks.jsonl",
+    "verified": true,
+    "entries": 33,
+    "rootHash": "fcf13409b1273b91679ff7940a2457d673b6a06ca86eeb7a0e9bdd49252aa229"
+  },
+  "finishedAt": "2026-12-17T14:26:50.891Z"
+}
