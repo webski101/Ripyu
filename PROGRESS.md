@@ -3,7 +3,7 @@
 | Phase | Status |
 |---|---|
 | 0. Spike | **PASSED** 2026-12-17 on the developer's Windows machine (`report/phase0-spike.json`) |
-| 1. Ledger, manifest, guard (observe) | **code done, 38/38 tests pass; acceptance run pending** (`npm run observe` on the developer's machine) |
+| 1. Ledger, manifest, guard (observe) | **PASSED** 2026-12-17 (`ledger/observe.jsonl`, `report/observed-flows.json`) |
 | 2–7 | not started |
 
 ## Phase 1: Ledger, manifest compiler, guard in observe mode
@@ -45,8 +45,25 @@
    `gateway7.petroff-staking.space`. The container's local proxy hop showed up as an undeclared
    `net` flow, as it should.
 
-### Acceptance (pending)
-Observed-flows file exists, every flow maps to a manifest entry (`undeclared flows: 0`), ledger verifies.
+### Acceptance: PASSED (developer's Windows machine, Node v24.14.1, `npm run observe`, 2026-12-17 14:12 UTC)
+Re-verified in the cloud container from the pushed files:
+```
+OK   ledger/observe.jsonl: 23 entries, root 916e7f738c148cb4b8357cccd226e964fa29a2df1cd55bdf059fb0ebdcea63cf
+     8x  MIXNET             mixfetch  https://bsc-testnet-dataseed.bnbchain.org:443        -> bsc-testnet-rpc
+     1x  MIXNET             mixfetch  https://api.ipify.org:443                            -> echo-ipify
+     7x  CLEARNET_EXCEPTION fetch     https://validator.nymtech.net:443                    -> nym-api
+     3x  CLEARNET_EXCEPTION dns       dns://validator.nymtech.net:53                       -> nym-api-dns
+     2x  CLEARNET_EXCEPTION websocket wss://gateway7.petroff-staking.space:9001            -> nym-gateway
+     2x  CLEARNET_EXCEPTION dns       dns://gateway7.petroff-staking.space:53              -> nym-gateway-dns
+undeclared flows: 0
+```
+- All 6 manifest flows observed, nothing else. The 4 bootstrap exceptions all passed the mix-tunnel
+  caller check. No bypass detected by the diagnostics observer. 0 DENY decisions.
+- Run: setup 12889.3 ms with the pinned gateway; exit IP `185.186.77.249` (a different IPR from Phase 0);
+  chainId 97; feed "BNB / USD", 8 decimals, $437.45039991, 787 s old; gas price 0.1 gwei.
+- Testnet agent address `0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853`: balance 0, nonce 0 (needs tBNB for Phase 3).
+- undici connects synchronously inside fetch, so tls/net are covered by the fetch/WebSocket decision;
+  DNS is logged separately (3 lookups for 7 Nym API fetches: connections are reused).
 
 ## Phase 0: Spike
 
