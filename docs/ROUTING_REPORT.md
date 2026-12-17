@@ -1,6 +1,6 @@
 # Ripyu routing report
 
-Generated 2026-12-17T15:03:36.703Z by `npm run report`. Measurements taken 2026-12-17T15:00:51.524Z.
+Generated 2026-12-17T15:04:59.837Z by `npm run report`. Measurements taken 2026-12-17T15:00:51.524Z.
 Every number below is read from a committed file, named next to it. Nothing is rounded beyond the 0.1 ms the timer records; failed measurements are shown as FAILED with their error.
 
 Ripyu is a BNB Chain payout agent. All of its traffic goes through the Nym mixnet (mix-fetch); a fail-closed guard
@@ -119,9 +119,9 @@ Source: `report/measurements.json` (every raw sample is there). N=20 per side af
 | Flow | Mixnet p50 | p95 | min | max | Direct p50 | p95 | min | max | p50 overhead | p50 ratio |
 |---|---|---|---|---|---|---|---|---|---|---|
 | eth_blockNumber | 972.1 | 1643.8 | 758.3 | 1996.7 | 275 | 366.8 | 239.9 | 442.3 | +697.1 ms | 3.53× |
-| eth_call latestRoundData (Chainlink BNB/USD) | 819.4 | 1250.2 | 733.8 | 2149.4 | 273.3 | 481.4 | 233.6 | 572.8 | +546.1 ms | 3× |
+| eth_call latestRoundData (Chainlink BNB/USD) | 819.4 | 1250.2 | 733.8 | 2149.4 | 273.3 | 481.4 | 233.6 | 572.8 | +546.1 ms | 3.00× |
 | eth_getBalance | 939.1 | 1298.2 | 624 | 1387.8 | 272.9 | 363.6 | 222.7 | 374 | +666.2 ms | 3.44× |
-| eth_getTransactionCount | 872.7 | 1067.7 | 640.2 | 1098.6 | 249.3 | 359.6 | 224.3 | 399.2 | +623.4 ms | 3.5× |
+| eth_getTransactionCount | 872.7 | 1067.7 | 640.2 | 1098.6 | 249.3 | 359.6 | 224.3 | 399.2 | +623.4 ms | 3.50× |
 
 Tunnel setup (once per process, before the first request; reported separately from per-request latency):
 
@@ -166,7 +166,7 @@ npm run verify-ledger
 
 ### Run facts
 
-- Generated: 2026-12-17T15:03:36.703Z; measured: 2026-12-17T15:00:51.524Z
+- Generated: 2026-12-17T15:04:59.837Z; measured: 2026-12-17T15:00:51.524Z
 - Node v24.14.1 (measuring machine); `@nymproject/mix-fetch` 3.1.2, `@nymproject/mix-tunnel` 0.3.7, `viem` 2.58.14, `ethers` 6.17.0 (exact pins, `package-lock.json`)
 - Cover traffic and Poisson sending: **ON** ({"preferredGateway":"EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi","disableCoverTraffic":false,"disablePoissonTraffic":false})
 - Guard profile for the measurements: report; IP commitment: salt from .env (RIPYU_IP_SALT)

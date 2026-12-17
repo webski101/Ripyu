@@ -1,3 +1,4 @@
 # Ledgers and reports are evidence: keep them byte-identical on every OS.
 *.jsonl text eol=lf
 *.json text eol=lf
+*.md text eol=lf

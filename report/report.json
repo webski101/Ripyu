@@ -1,6 +1,6 @@
 {
   "kind": "ripyu-routing-report",
-  "generatedAt": "2026-12-17T15:03:36.703Z",
+  "generatedAt": "2026-12-17T15:04:59.837Z",
   "measuredAt": "2026-12-17T15:00:51.524Z",
   "checks": [
     {
@@ -963,7 +963,7 @@
   },
   "versions": {
     "node": "v24.14.1",
-    "nodeBuildingThisReport": "v24.14.1",
+    "nodeBuildingThisReport": "v22.23.5",
     "@nymproject/mix-fetch": "3.1.2",
     "@nymproject/mix-tunnel": "0.3.7",
     "viem": "2.58.14",

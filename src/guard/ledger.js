@@ -19,6 +19,7 @@ const TAIL_BYTES = 64 * 1024;
 const LOCK_STALE_MS = 5_000;
 const LOCK_TIMEOUT_MS = 15_000;
 const sleeper = new Int32Array(new SharedArrayBuffer(4));
+const LOCK_BUSY = new Set(['EEXIST', 'EPERM', 'EACCES', 'EBUSY']);
 
 /**
  * Deterministic JSON: object keys sorted, no whitespace. Rejects values JSON cannot represent
@@ -77,11 +78,26 @@ function acquireLock(lockPath) {
       fs.writeSync(fd, `${process.pid}:${threadId}`);
       return fd;
     } catch (e) {
-      if (e.code !== 'EEXIST') throw e;
+      // EEXIST: held. On Windows, opening a lock file that another thread is deleting fails with
+      // EPERM/EACCES/EBUSY ("delete pending") instead: that is also "held, retry".
+      if (!LOCK_BUSY.has(e.code)) throw e;
       try {
         if (Date.now() - fs.statSync(lockPath).mtimeMs > LOCK_STALE_MS) fs.rmSync(lockPath, { force: true });
       } catch { /* lock vanished between calls: retry */ }
       if (Date.now() - started > LOCK_TIMEOUT_MS) throw new Error(`ledger: could not lock ${lockPath}`);
+      Atomics.wait(sleeper, 0, 0, 2);
+    }
+  }
+}
+
+/** Remove the lock file; on Windows a concurrent open can briefly make the delete fail, so retry. */
+function releaseLock(lockPath) {
+  for (let i = 0; ; i++) {
+    try {
+      fs.rmSync(lockPath, { force: true });
+      return;
+    } catch (e) {
+      if (!LOCK_BUSY.has(e.code) || i >= 50) throw e;
       Atomics.wait(sleeper, 0, 0, 2);
     }
   }
@@ -122,7 +138,7 @@ export class Ledger {
       }
     } finally {
       fs.closeSync(lock);
-      fs.rmSync(this.lockPath, { force: true });
+      releaseLock(this.lockPath);
     }
   }
 }

@@ -256,7 +256,7 @@ export function renderMarkdown(r) {
   else {
     p(`Source: ${code('report/measurements.json')} (every raw sample is there). N=${r.latency.n} per side after ${r.latency.warmup} discarded warmups; ${r.latency.method}. Percentiles are nearest-rank over successful samples. Times in ms, from request start to parsed JSON-RPC response. Mixnet reads use the agent's address; direct reads use a separate throwaway address, so the agent's address is never sent from this machine's own IP.`, '');
     p('| Flow | Mixnet p50 | p95 | min | max | Direct p50 | p95 | min | max | p50 overhead | p50 ratio |', '|---|---|---|---|---|---|---|---|---|---|---|');
-    for (const f of r.latency.flows) p(`| ${esc(f.flow)} | ${statCells(f.mixnet)} | ${statCells(f.direct)} | ${f.p50OverheadMs === null ? '–' : `+${f.p50OverheadMs} ms`} | ${f.p50Ratio === null ? '–' : `${f.p50Ratio}×`} |`);
+    for (const f of r.latency.flows) p(`| ${esc(f.flow)} | ${statCells(f.mixnet)} | ${statCells(f.direct)} | ${f.p50OverheadMs === null ? '–' : `+${f.p50OverheadMs} ms`} | ${f.p50Ratio === null ? '–' : `${f.p50Ratio.toFixed(2)}×`} |`);
     p('');
   }
   p('Tunnel setup (once per process, before the first request; reported separately from per-request latency):', '', '| Run | Setup |', '|---|---|');

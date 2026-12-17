@@ -6,7 +6,7 @@
 | 1. Ledger, manifest, guard (observe) | **PASSED** 2026-12-17 (`ledger/observe.jsonl`, `report/observed-flows.json`) |
 | 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
-| 4. `npm run report` | **BUILT, awaiting the live run**: 75/75 tests pass; the IP echo and latency need the mixnet (developer's machine) |
+| 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
 | 5–7 | not started |
 
 ## Phase 4: Routing report (`npm run report`)
@@ -57,13 +57,38 @@ for it); mix-fetch forwards `redirect` (README, `dist/request.js`).
   relative test ledger was written into the real `ledger/` folder. The tests now pass absolute paths. No
   committed ledger was changed (checked with `git status`); the stray file was deleted.
 
-### Acceptance (to run on the developer's machine)
+### Acceptance: PASSED (developer's Windows machine, Node v24.14.1, measured 2026-12-17 15:00 UTC)
 ```
-npm test
-npm run report
-npm run verify-ledger
+[tunnel] ready in 12360.7 ms (cover traffic and Poisson on: true)
+[echo] api.ipify.org          direct 102.89.x.x (commit 7ff94e0130d2…)  |  mixnet 138.226.252.55  ->  PASSED
+[echo] checkip.amazonaws.com  direct 102.89.x.x (commit 7ff94e0130d2…)  |  mixnet 138.226.252.55  ->  PASSED
+[latency] eth_blockNumber                              mixnet ok 20/20 p50 972.1 ms | direct ok 20/20 p50 275 ms
+[latency] eth_call latestRoundData (Chainlink BNB/USD) mixnet ok 20/20 p50 819.4 ms | direct ok 20/20 p50 273.3 ms
+[latency] eth_getBalance                               mixnet ok 20/20 p50 939.1 ms | direct ok 20/20 p50 272.9 ms
+[latency] eth_getTransactionCount                      mixnet ok 20/20 p50 872.7 ms | direct ok 20/20 p50 249.3 ms
+decisions this run: {"MIXNET":90,"CLEARNET_EXCEPTION":110,"DENY":0}
+
+PASSED  Every outbound flow declared, mixnet or clearnet with a reason: undeclared flows: 0 across 4 application ledgers; DENY in application runs: 0
+PASSED  Source IP seen by two echo services, with and without the mixnet: api.ipify.org: PASSED; checkip.amazonaws.com: PASSED
+PASSED  Accidental routing bypass is prevented and detected: guard on: 13/13 blocked and logged; guard off (control): 13/13 leaked
+PASSED  Latency, at least 3 real flows, with and without the mixnet: 4 flows, N=20 after 2 warmups
+PASSED  Cover traffic and Poisson sending on: disableCoverTraffic=false, disablePoissonTraffic=false
+
+npm run verify-ledger: all 6 OK (ledger/report.jsonl: 200 entries, root 7954bc94e0ceb8b5e0000c34bac6b66e0e1ac3ae4ada2b6ffcfdeedb1721ba8c)
 ```
-Pass = all five summary checks PASSED in `docs/ROUTING_REPORT.md`, and the ledgers verify.
+- Full numbers (p50/p95/min/max, nearest rank, all 20/20 OK on both sides): mixnet p50 819.4–972.1 ms vs
+  direct 249.3–275 ms, i.e. +546.1 to +697.1 ms, or 3.00–3.53× the direct time. Tunnel setup is separate: 12360.7 ms.
+- Checked from the cloud container after the push: no unmasked home IP anywhere in `report/`, `ledger/`,
+  `docs/` or `state/`. The report was rebuilt offline from the same `measurements.json`; the only changes
+  were the ratio format (`3×` became `3.00×`) and the generation timestamp.
+
+### Open issue from this run (fixed, needs one Windows run of `npm test` to confirm)
+`npm test` on Windows: 74/75. The ledger's concurrent-worker test failed with `EPERM` opening the lock file.
+On Windows, opening a file that another thread is deleting fails with EPERM/EACCES/EBUSY
+("delete pending") instead of EEXIST. This could also have hit a real run with a worker thread appending
+to the ledger. Fix: those codes now mean "lock held, retry", and the lock release retries too. 75/75 on
+Linux; the Windows race can't be reproduced there. The Phase 3 Windows harness fix is confirmed:
+all 6 agent CLI tests and all guard tests passed on Windows.
 
 ## Phase 3: Payout agent on BSC testnet
 
