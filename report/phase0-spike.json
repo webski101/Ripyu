@@ -1,0 +1,32 @@
+{
+  "note": "Phase 0 spike output, run by the developer on their own Windows machine (Node v24.14.1) with `npm run spike`. Pasted verbatim. Direct IP masked per rule 6; the salt was ephemeral, so the commitment cannot be re-verified.",
+  "startedAt": "2026-12-17T12:02:21.803Z",
+  "node": "v24.14.1",
+  "steps": {
+    "direct.echo": { "ok": true, "ms": 776.8, "ip": "102.89.x.x", "ipSha256Salted": "4ec784eca4a7753203393e0d3abc89a6bfe3085f30b3c87d0b055875aa83e4cb" },
+    "tunnel.setup": { "ok": true, "ms": 16334.7, "state": { "state": "ready" } },
+    "tunnel.setup.second-call": { "ok": false, "ms": 0.9, "status": "FAILED", "error": { "name": "Error", "message": "tunnel error: tunnel already initialised; setupMixTunnel can only be called once per WASM module instance" } },
+    "mixnet.echo": { "ok": true, "ms": 6072.6, "exitIp": "57.129.184.50", "differsFromDirect": true },
+    "mixnet.eth_chainId": { "ok": true, "ms": 7961.9, "status": 200, "result": "0x61", "decoded": 97 },
+    "mixnet.eth_blockNumber": { "ok": true, "ms": 789.3, "status": 200, "result": "0x8e18b13", "decoded": 148998931 },
+    "mixnet.eth_blockNumber.2": { "ok": true, "ms": 648.9, "status": 200, "result": "0x8e18b15", "decoded": 148998933 },
+    "direct.eth_chainId": { "ok": true, "ms": 1456.2, "status": 200, "result": "0x61", "decoded": 97 },
+    "direct.eth_blockNumber": { "ok": true, "ms": 249.5, "status": 200, "result": "0x8e18b19", "decoded": 148998937 }
+  },
+  "sockets": [
+    { "at": "2026-12-17T12:02:22.059Z", "remote": "104.26.13.205:443", "host": "api.ipify.org" },
+    { "at": "2026-12-17T12:02:24.180Z", "remote": "92.39.63.14:443", "host": "validator.nymtech.net" },
+    { "at": "2026-12-17T12:02:27.893Z", "remote": "13.140.146.241:9001", "host": "gateway7.petroff-staking.space" },
+    { "at": "2026-12-17T12:02:29.991Z", "remote": "92.39.63.14:443", "host": "validator.nymtech.net" },
+    { "at": "2026-12-17T12:02:30.609Z", "remote": "92.39.63.14:443", "host": "validator.nymtech.net" },
+    { "at": "2026-12-17T12:02:30.611Z", "remote": "92.39.63.14:443", "host": "validator.nymtech.net" },
+    { "at": "2026-12-17T12:02:31.836Z", "remote": "13.140.146.241:9001", "host": "gateway7.petroff-staking.space" },
+    { "at": "2026-12-17T12:02:54.964Z", "remote": "35.71.129.99:443", "host": "bsc-testnet-dataseed.bnbchain.org" }
+  ],
+  "tunnelOpts": { "disableCoverTraffic": false, "disablePoissonTraffic": false, "debug": false },
+  "rpcHost": "bsc-testnet-dataseed.bnbchain.org",
+  "ipr": "HEpAyUwqTeYQ6sxrL8Pbp6UNVPG6ta1CcbzP9q7vBggp.2byzbUSC6J5t9gpFFXPPnB7tZKW3c6cX1QSfmzYRq3wp@FQBbq1crAkCrjVBnEN85VqgZgGRMLJV65NJk8bPADdw (v1.46.0, auto-discovered from 644 candidates, connected in 3.88975 s)",
+  "entryGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi (wss://gateway7.petroff-staking.space:9001/)",
+  "finishedAt": "2026-12-17T12:02:56.099Z",
+  "acceptance": { "exitIpDiffers": true, "chainId97": true, "tunnelSetupMs": 16334.7 }
+}

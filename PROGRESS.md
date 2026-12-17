@@ -2,10 +2,30 @@
 
 | Phase | Status |
 |---|---|
-| 0. Spike | **BLOCKED in the cloud container** (needs a machine with direct internet; see below) |
+| 0. Spike | **PASSED** 2026-12-17 on the developer's Windows machine (`report/phase0-spike.json`) |
 | 1–7 | not started |
 
 ## Phase 0: Spike
+
+### PASSED (2026-12-17, developer's Windows machine, Node v24.14.1, `npm run spike`)
+| Step | Result |
+|---|---|
+| direct echo | 776.8 ms, `102.89.x.x` (masked) |
+| `setupMixTunnel()` | 16334.7 ms, state `ready` (IPR connect alone 3.89 s) |
+| second `setupMixTunnel()` | **rejects**: `tunnel already initialised; setupMixTunnel can only be called once per WASM module instance` (docs right, typings wrong) |
+| mixnet echo | 6072.6 ms, exit IP `57.129.184.50`, differs from direct: **true** |
+| mixnet `eth_chainId` | 7961.9 ms, `0x61` = **97** |
+| mixnet `eth_blockNumber` | 789.3 ms, then 648.9 ms |
+| direct `eth_chainId` / `eth_blockNumber` | 1456.2 ms / 249.5 ms |
+
+- Entry gateway `EvZ7Ud7Q…` at `wss://gateway7.petroff-staking.space:9001/`; IPR `HEpAyUwq…` v1.46.0, auto-discovered from 644 candidates.
+- Clearnet sockets seen during the tunnel's life: `validator.nymtech.net:443` (×4) and the gateway on `:9001` (×2) only.
+  No direct socket to `api.ipify.org` or the BSC RPC while the mixnet steps ran. These are the bootstrap
+  flows Phase 1 will declare.
+- The first requests after setup are slow (6–8 s), then ~650–790 ms: Phase 4 warmups matter.
+- Mixnet runs need the developer's machine; the cloud container cannot reach gateways (below).
+
+### Earlier attempt in the cloud container
 
 ### What ran (2026-12-16, Node v22.23.5, `@nymproject/mix-fetch@3.1.2` → `@nymproject/mix-tunnel@0.3.7` → `fake-indexeddb@6.2.9`)
 
