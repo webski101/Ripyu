@@ -64,13 +64,15 @@ export function buildReport({ now = new Date() } = {}) {
   const spike = readJson('report/phase0-spike.json');
 
   // Runs whose ledgers must contain no undeclared flow: real application runs, not the bypass suite.
-  const appLedgers = ['ledger/agent.jsonl', 'ledger/agent-dry.jsonl', 'ledger/report.jsonl', 'ledger/observe.jsonl'].map(ledgerSummary);
-  const allLedgers = [...appLedgers, ledgerSummary('ledger/leaks.jsonl'), ledgerSummary('state/journal-bsc-testnet.jsonl')];
+  // Every ledger in ledger/ is an application run except the bypass suite's (leaks*), whose DENYs are deliberate.
+  const ledgerFiles = fs.existsSync('ledger') ? fs.readdirSync('ledger').filter((f) => f.endsWith('.jsonl')).sort() : [];
+  const appNames = ['agent.jsonl', 'agent-dry.jsonl', 'report.jsonl', 'observe.jsonl'];
+  const appFiles = [...appNames.filter((f) => ledgerFiles.includes(f) || f === 'report.jsonl'), ...ledgerFiles.filter((f) => !appNames.includes(f) && !f.startsWith('leaks'))];
+  const appLedgers = appFiles.map((f) => ledgerSummary(`ledger/${f}`));
+  const allLedgers = [...appLedgers, ...ledgerFiles.filter((f) => f.startsWith('leaks')).map((f) => ledgerSummary(`ledger/${f}`)), ledgerSummary('state/journal-bsc-testnet.jsonl')];
   const presentApp = appLedgers.filter((l) => l.present);
   const undeclared = presentApp.reduce((s, l) => s + l.undeclared, 0);
   const appDenied = presentApp.reduce((s, l) => s + l.denied, 0);
-  const agentLedger = appLedgers[0];
-  const reportLedger = appLedgers[2];
 
   // ---- 1. flow inventory ----
   const inventory = compiled.flows.map((f) => ({

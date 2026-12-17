@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isMainThread } from 'node:worker_threads';
 import { compileManifest, PROFILES } from './compile.js';
 import { Ledger } from './ledger.js';
 import { Guard, GUARD_KEY, MODES } from './guard.js';
@@ -28,7 +29,10 @@ export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 function setting(flag, env, fallback) {
   const prefix = `--ripyu-${flag}=`;
-  const arg = process.argv.find((a) => a.startsWith(prefix));
+  // A worker thread takes its settings from the environment only, which the worker patch fills
+  // from the parent. Otherwise `new Worker(code, { argv: ['--ripyu-guard=off'] })` could switch its
+  // own guard off: worker argv is appended to process.argv.
+  const arg = isMainThread ? process.argv.find((a) => a.startsWith(prefix)) : undefined;
   const value = arg ? arg.slice(prefix.length) : process.env[env] || fallback;
   process.env[env] = value;
   return value;

@@ -7,7 +7,63 @@
 | 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
-| 5–7 | not started |
+| 5. Dashboard | **BUILT, awaiting the check on the developer's machine**: 82/82 tests pass; headless Chromium: 0 external requests, 0 CSP errors |
+| 6–7 | not started |
+
+## Phase 5: Dashboard (`npm run dashboard`)
+
+### Built
+- `src/dashboard/server.js`: plain `node:http`, run under the enforcing guard in the `dashboard` profile.
+  It listens on 127.0.0.1 only (the listen patch denies anything else) and makes no outbound request.
+- **Live stream (SSE)** of every ledger in `ledger/` plus the payout journal: the last 300 entries, then
+  new lines as they are appended, polled every 500 ms by byte offset, reading complete lines only.
+  Colour-coded: mixnet green, clearnet exception amber, blocked red, payout journal blue. Filters by decision.
+- **Panels:** the routing report's five checks, the declared flows with mixnet/clearnet/blocked counts
+  from all ledgers and the reason for each clearnet exception, the IP table, latency bars, payouts with
+  explorer links, and every ledger with its root hash and whether it verifies.
+- **Buttons:** bypass suite, payout dry run, run payouts (asks for confirmation; same journal as the command
+  line, so nobody is paid twice), verify ledgers. One task at a time, and its output streams into the console.
+  Dashboard runs write their own files (`ledger/leaks-dashboard.jsonl`, `ledger/agent-dashboard.jsonl`,
+  `report/agent-run-dashboard.json`, ...) so they never overwrite the evidence the routing report cites.
+  The report builder now treats every non-bypass ledger as an application ledger.
+- **Zero external requests:** the CSP is `default-src 'none'; script-src 'self'; style-src 'self';
+  connect-src 'self'; ...`, with no inline script or style. Data is rendered with `textContent` only, since
+  ledger hosts can be attacker-chosen. The only outside URL is the explorer link prefix (a link, not a request).
+- **Local web security:** Host must be `127.0.0.1:<port>` or `localhost:<port>` (DNS rebinding gets 421).
+  Actions need a same-site Origin plus a per-run token embedded in the page (CSRF gets 403).
+
+### How the buttons run code: guarded children (`src/guard/children.js`)
+The guard denies every child process. The one exception, in the **dashboard profile only**, is Node itself
+running a `.js` script inside the repository (not node_modules). The guard rewrites that call to
+`node --import <guard> <script> ...` with `RIPYU_GUARD=enforce`, and strips `NODE_OPTIONS` and `RIPYU_MANIFEST`.
+Shells, curl, `node -e`, extra node options, `--ripyu-guard=off|observe` and `--ripyu-manifest=` stay denied.
+The child decides and logs its own traffic in its own ledger. Inside the bypass suite (profile `leaks`),
+`curl` is still blocked: checked from the dashboard run.
+
+### Guard hole found and fixed in this phase
+**Worker threads could switch their own guard off.** A worker's `argv` option is appended to
+`process.argv`, and the guard read `--ripyu-guard=` from there, so `new Worker(code, { argv:
+['--ripyu-guard=off'] })` came up unguarded. Reproduced, then fixed: in worker threads the guard ignores
+argv and takes its settings only from the environment the worker patch copies from the parent. Regression
+test: argv off, env off and an argv profile switch all stay `enforce`/`agent`, and the request is denied.
+
+### Checked here (cloud container, headless Chromium, `RIPYU_DASHBOARD_NO_TUNNEL=1` for the bypass suite)
+- 13 page requests, all to `http://127.0.0.1:8799/`; **external: 0; CSP violations or page errors: 0**.
+- "Verify ledgers": all OK. "Run bypass suite": 13/13 blocked and logged, extras 3/3; 16 DENY rows appeared
+  in the live feed. The files from this container run were deleted (no tunnel here, so they are not evidence).
+- curl checks: wrong Host gives 421, no token 403, foreign Origin 403.
+
+### Tests: 82/82 (`test/children.test.js`, `test/dashboard.test.js`)
+- The guarded-child rule: allowed and denied cases.
+- End to end in the dashboard profile: curl and `node -e` denied; a guarded child's own guard blocks its
+  undeclared fetch and logs it as `agent`/`enforce`.
+- The worker-argv hole.
+- The server: CSP, no external URL loads, no inline script or style, no `innerHTML`, Host/Origin/token
+  checks, and a verify task streamed over SSE to exit code 0.
+
+### Acceptance (to run on the developer's machine)
+Open the dashboard, open the browser's Network tab, run the bypass suite (with the tunnel) and a payout
+dry run, and confirm every request goes to 127.0.0.1. `npm test` there also confirms the Windows ledger-lock fix.
 
 ## Phase 4: Routing report (`npm run report`)
 

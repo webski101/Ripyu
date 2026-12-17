@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { verifyLedger } from '../src/guard/ledger.js';
 
-let files = process.argv.slice(2);
+let files = process.argv.slice(2).filter((a) => !a.startsWith('--')); // --ripyu-* guard flags are not files
 if (files.length === 0) {
   // Guard ledgers (ledger/) and payout journals (state/).
   files = ['ledger', 'state'].flatMap((dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(dir, f)) : []));

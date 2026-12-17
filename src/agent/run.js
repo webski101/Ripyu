@@ -205,7 +205,8 @@ run.decisions = guard.counts;
 run.finishedAt = new Date().toISOString();
 fs.mkdirSync('report', { recursive: true });
 const bigSafe = (_, v) => (typeof v === 'bigint' ? v.toString() : v);
-fs.writeFileSync(DRY ? 'report/agent-run-dry.json' : 'report/agent-run.json', `${JSON.stringify(run, bigSafe, 2)}\n`);
+const RUN_OUT = opt('run-out', DRY ? 'report/agent-run-dry.json' : 'report/agent-run.json');
+fs.writeFileSync(RUN_OUT, `${JSON.stringify(run, bigSafe, 2)}\n`);
 
 if (!DRY) {
   // All confirmed payouts in the journal (every run so far), with explorer links.
@@ -217,5 +218,5 @@ if (!DRY) {
   log(`\nconfirmed payouts in journal: ${payouts.filter((p) => p.status === 'confirmed').length}`);
   for (const p of payouts) log(`  ${p.status.padEnd(9)} ${p.token.padEnd(4)} $${p.usd} -> ${p.payee}  ${p.explorerUrl}`);
 }
-log(`\nwrote ${DRY ? 'report/agent-run-dry.json' : 'report/agent-run.json and report/payouts.json'}; decisions this run: ${JSON.stringify(guard.counts)}`);
+log(`\nwrote ${RUN_OUT}${DRY ? '' : ' and report/payouts.json'}; decisions this run: ${JSON.stringify(guard.counts)}`);
 await stopTunnelAndExit(exitCode);
