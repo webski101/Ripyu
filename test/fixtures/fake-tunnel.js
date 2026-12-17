@@ -43,6 +43,7 @@ export async function startTunnel() {
 export async function mixFetch(input, init = {}) {
   const url = String(input instanceof Request ? input.url : input);
   if (url.startsWith('https://api.ipify.org')) return new Response(JSON.stringify({ ip: '203.0.113.7' }));
+  if (url.startsWith('https://checkip.amazonaws.com')) return new Response('203.0.113.7\n');
   if (url.startsWith(BSC_TESTNET.rpc)) return rpcFetch(url, init);
   throw new Error(`fake tunnel: no route for ${url}`);
 }

@@ -71,7 +71,7 @@ function urlOf(input) {
 /**
  * The only way Ripyu's own traffic leaves the machine. The guard checks the destination at the
  * `mixfetch` layer (declared mixnet flow, TLS, no identity tokens) and the request goes out with
- * one fixed generic User-Agent. Like mixFetch, an abort rejects the promise but does not cancel a
+ * one fixed generic User-Agent; redirects are refused (see below). Like mixFetch, an abort rejects the promise but does not cancel a
  * request already in the tunnel: never pass a signal to a transaction send.
  * @param {string|URL|Request} input
  * @param {RequestInit} [init]
@@ -85,5 +85,8 @@ export async function mixFetch(input, init = {}) {
     guard.check({ scheme, host: url.hostname, port: normPort(scheme, url.port) }, 'mixfetch', { url, headers, stack: captureStack() });
   }
   headers.set('user-agent', GENERIC_UA);
-  return rawMixFetch(input, { ...init, headers });
+  // mix-fetch follows redirects INSIDE the tunnel, where the guard cannot see the new destination,
+  // so a redirect could reach an undeclared host. Refuse them; 'manual' hands the 3xx to the caller.
+  const redirect = init.redirect === 'manual' ? 'manual' : 'error';
+  return rawMixFetch(input, { ...init, headers, redirect });
 }

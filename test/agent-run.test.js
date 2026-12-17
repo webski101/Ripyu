@@ -18,7 +18,7 @@ function runAgent(cwd, extra = [], env = {}, mode = 'enforce') {
     '--import', pathToFileURL(path.join(ROOT, 'src/guard/register.js')).href,
     '--import', pathToFileURL(path.join(ROOT, 'test/fixtures/tunnel-hook.js')).href,
     path.join(ROOT, 'src/agent/run.js'),
-    `--ripyu-guard=${mode}`, '--ripyu-profile=agent', '--ripyu-ledger=ledger/agent.jsonl',
+    `--ripyu-guard=${mode}`, '--ripyu-profile=agent', `--ripyu-ledger=${path.join(cwd, 'ledger/agent.jsonl')}`,
     `--ripyu-manifest=${path.join(ROOT, 'ripyu.flows.json')}`,
     `--policy=${path.join(ROOT, 'ripyu.policy.json')}`, `--payees=${path.join(ROOT, 'payees.json')}`,
     ...extra,

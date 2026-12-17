@@ -6,7 +6,64 @@
 | 1. Ledger, manifest, guard (observe) | **PASSED** 2026-12-17 (`ledger/observe.jsonl`, `report/observed-flows.json`) |
 | 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
-| 4–7 | not started |
+| 4. `npm run report` | **BUILT, awaiting the live run**: 75/75 tests pass; the IP echo and latency need the mixnet (developer's machine) |
+| 5–7 | not started |
+
+## Phase 4: Routing report (`npm run report`)
+
+### Built
+- `npm run report` = `report:measure` (live, guard enforcing, profile `report`, ledger `ledger/report.jsonl`,
+  writes `report/measurements.json`) then `report:build` (offline, writes `docs/ROUTING_REPORT.md` and
+  `report/report.json`). The builder exits 1 if a required check is FAILED or NOT MEASURED, and still writes
+  the report with those sections marked.
+- **Flow inventory:** every manifest flow with its route, its profiles and its counts in each application
+  ledger, plus the reason for every clearnet exception. `undeclared flows` is counted across agent,
+  agent-dry, report and observe (the bypass suite's deliberate DENYs are in their own section). Every
+  ledger is listed with its root hash and whether it verifies.
+- **Direct baseline, declared:** six new clearnet exceptions limited to the `report` profile (RPC, ipify,
+  checkip, each with its DNS lookup), each with a justification. The agent profile still blocks or
+  reroutes them (checked: agent `fetch` to the RPC is rerouted to the mixnet; agent DNS of api.ipify.org is DENY).
+- **IP echo:** `api.ipify.org` plus `checkip.amazonaws.com` (second operator; AWS docs give
+  `https://checkip.amazonaws.com/` as the way to find your public IP), each directly and through the mixnet.
+  The direct IP is only ever written masked with its salted commitment. If a "mixnet" echo returns the
+  direct IP, it is masked too and the check FAILS. Before writing, the script checks its own output for any
+  raw direct IP. The report also lists the exit IP of every earlier run.
+- **Latency:** eth_blockNumber, Chainlink `latestRoundData` eth_call, eth_getBalance, eth_getTransactionCount;
+  N=20 per side after 2 discarded warmups; each iteration runs one mixnet and one direct sample, alternating
+  which goes first; nearest-rank p50/p95 plus min and max over successful samples; failed samples are counted
+  and shown with their error; every raw sample is in `report/measurements.json`. Mixnet reads use the agent
+  address, direct reads use the `PRIVATE_KEY_BASELINE` address. Tunnel setup is reported separately,
+  with the setup time of every earlier run.
+- **Bypass section:** the guard's mechanism, the 13 attempts (guard on vs guard off), the 3 extras and the
+  positive checks, all read from `report/leaks*.json`. **End to end:** the payouts table from `report/payouts.json`.
+- **Footer:** ledger root hashes, Node and package versions, the cover/Poisson settings (from the tunnel's
+  recorded options), the date and the reproduce commands.
+
+### Guard gap found and fixed in this phase
+mix-fetch follows HTTP redirects **inside the tunnel**, so a redirect could reach a host the guard never
+checked. Ripyu's `mixFetch` wrapper now always sends `redirect: 'error'` (or `'manual'` if the caller asks
+for it); mix-fetch forwards `redirect` (README, `dist/request.js`).
+
+### Tests (`test/report.test.js`)
+- The measurement script runs under the real enforcing guard, with the tunnel faked and a fake global fetch
+  loaded before the guard (so the guard wraps it exactly as it wraps the real one). Direct requests are logged
+  as the report-only clearnet flows, and there is no DENY and no undeclared flow.
+- The direct IP never appears unmasked, in the file or on the console.
+- A "mixnet" echo that returns the direct IP fails and stays masked.
+- The script refuses to run in the agent profile.
+- Percentiles and stats are checked, and the builder's output is checked on fixture data, including partial
+  and total failures shown as FAILED.
+- A bug in my own tests is fixed: the guard resolves `--ripyu-ledger` relative to the project root, so a
+  relative test ledger was written into the real `ledger/` folder. The tests now pass absolute paths. No
+  committed ledger was changed (checked with `git status`); the stray file was deleted.
+
+### Acceptance (to run on the developer's machine)
+```
+npm test
+npm run report
+npm run verify-ledger
+```
+Pass = all five summary checks PASSED in `docs/ROUTING_REPORT.md`, and the ledgers verify.
 
 ## Phase 3: Payout agent on BSC testnet
 
