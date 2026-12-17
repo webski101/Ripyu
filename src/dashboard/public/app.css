@@ -248,7 +248,8 @@ tbody tr:hover td { background: rgba(255, 255, 255, .02); }
 .feed td:first-child { color: var(--ink3); white-space: nowrap; }
 .feed tr.fresh td { animation: fresh 2.4s ease-out; }
 @keyframes fresh { from { background: rgba(240, 185, 11, .12); } to { background: transparent; } }
-.why { color: var(--ink3); font-size: 13px; margin-top: 2px; line-height: 1.45; }
+.why { color: var(--ink3); font-size: 13px; margin-top: 2px; line-height: 1.45; overflow-wrap: anywhere; }
+.flowid { overflow-wrap: anywhere; }
 .dest { color: var(--ink); }
 .feed td:nth-child(3) { min-width: 200px; }
 .flowid { font-weight: 600; }
@@ -453,11 +454,14 @@ tbody tr:hover td { background: rgba(255, 255, 255, .02); }
   .ip-card { padding: 22px; }
   .route-key { gap: 12px; }
   /* tables become stacked cards */
+  table.stack, table.stack tbody { display: block; width: 100%; }
   table.stack thead { display: none; }
   table.stack tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   table.stack td { display: flex; gap: 12px; justify-content: space-between; padding: 4px 0; border: 0; text-align: right; }
   table.stack td::before { content: attr(data-label); color: var(--ink3); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; text-align: left; flex: none; padding-top: 2px; }
   table.stack td > * { min-width: 0; }
+  .feed td:nth-child(3) { min-width: 0; }
+  .dest { overflow-wrap: anywhere; }
   .flows td:last-child { max-width: none; }
   .bypass td:first-child { width: auto; }
   .pay { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 14px; }

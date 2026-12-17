@@ -86,8 +86,14 @@ test: argv off, env off and an argv profile switch all stay `enforce`/`agent`, a
   13/13 blocked and logged, extras 3/3, mixnet exit 148.113.203.3 (`ledger/leaks-dashboard.jsonl`,
   `report/leaks-dashboard.json`). No real IP in either file (checked).
 - `npm run verify-ledger`: all 7 OK, including the new `ledger/leaks-dashboard.jsonl` (33 entries).
-- Still to do: a payout dry run from the dashboard (no `ledger/agent-dry-dashboard.jsonl` yet) and a look
-  at the browser's Network tab.
+- Second bypass-suite run from the dashboard (15:43 UTC): 13/13 blocked, extras 3/3, tunnel 13278.4 ms,
+  exit 5.188.183.170. `ledger/leaks-dashboard.jsonl` now has 66 entries and verifies.
+- Network tab (screenshot): the page's own requests are the 9 to `http://127.0.0.1:8787` (page, app.css,
+  app.js, two fonts, state, flows, report, stream). The other entries (`inpage.js`, `pageProvider.js`,
+  `injected.js`, ...) are scripts injected by the browser's wallet extensions, not requests made by the page.
+- Still to do: a payout dry run from the dashboard (there is still no `ledger/agent-dry-dashboard.jsonl`).
+- Layout fix after the developer's screenshot: the live feed scrolled sideways on narrow screens; long hosts
+  and reasons now wrap (page overflow 0 from 320 px to 1440 px).
 
 ### Acceptance (to run on the developer's machine)
 Open the dashboard, open the browser's Network tab, run the bypass suite (with the tunnel) and a payout
