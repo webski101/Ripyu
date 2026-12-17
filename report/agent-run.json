@@ -1,0 +1,251 @@
+{
+  "startedAt": "2026-12-17T14:46:49.665Z",
+  "dryRun": false,
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "agent": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+  "node": "v24.14.1",
+  "guard": {
+    "mode": "enforce",
+    "profile": "agent",
+    "ledger": "C:\\Users\\USER\\Ripyu\\ledger\\agent.jsonl"
+  },
+  "steps": [
+    {
+      "name": "tunnel.setup",
+      "ok": true,
+      "ms": 10421,
+      "setupMs": 10420.7,
+      "startedAt": "2026-12-17T14:46:49.667Z",
+      "opts": {
+        "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+        "disableCoverTraffic": false,
+        "disablePoissonTraffic": false
+      }
+    },
+    {
+      "name": "mixnet.exit-ip",
+      "ok": true,
+      "ms": 9230.2,
+      "exitIp": "89.145.161.207"
+    },
+    {
+      "name": "rpc.eth_chainId",
+      "ok": true,
+      "ms": 6456.9,
+      "chainId": 97
+    },
+    {
+      "name": "feed.verify",
+      "ok": true,
+      "ms": 3413.7,
+      "description": "BNB / USD",
+      "decimals": 8
+    },
+    {
+      "name": "journal.recover",
+      "ok": true,
+      "ms": 0.4,
+      "results": []
+    },
+    {
+      "name": "feed.latestRoundData",
+      "ok": true,
+      "ms": 883.6,
+      "roundId": "36893488147419197592",
+      "answer": "43470455426",
+      "decimals": 8,
+      "usd": 434.70455426,
+      "updatedAt": 1797518133,
+      "ageSec": 706
+    },
+    {
+      "name": "Wrapped BNB",
+      "ok": true,
+      "ms": 3796.2,
+      "address": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+      "symbol": "WBNB",
+      "decimals": 18,
+      "codeBytes": 3124
+    },
+    {
+      "name": "budget.check",
+      "ok": true,
+      "ms": 3827.5,
+      "balanceBnb": "0.1",
+      "needBnb": "0.00637613570078956",
+      "valueBnb": "0.00632613570078956",
+      "gasBoundBnb": "0.00005",
+      "wrapBnb": "0.001150206491052647",
+      "txs": 5,
+      "priceUsd": 434.70455426
+    }
+  ],
+  "recovered": [],
+  "plan": {
+    "day": "2026-12-17",
+    "accepted": [
+      {
+        "address": "0x4B7d33F41817224832a212bB8042F548C40dEE73",
+        "usd": 0.5,
+        "maxUsd": 1.5,
+        "token": "BNB",
+        "label": "demo-payee-1"
+      },
+      {
+        "address": "0xa9818B94B4d90640474f709197cf7BD0991D078D",
+        "usd": 0.75,
+        "maxUsd": 1.5,
+        "token": "BNB",
+        "label": "demo-payee-2"
+      },
+      {
+        "address": "0x2399c78D4aC25d71Fda3effe9ccD9c88f69f8a42",
+        "usd": 1,
+        "maxUsd": 1.5,
+        "token": "BNB",
+        "label": "demo-payee-3"
+      },
+      {
+        "address": "0x1eE9d3cF36C96154d9C199A072732a53157C5898",
+        "usd": 0.5,
+        "maxUsd": 1.5,
+        "token": "WBNB",
+        "label": "demo-payee-4"
+      }
+    ],
+    "rejected": [],
+    "plannedUsd": 2.75,
+    "todayUsdBefore": 0
+  },
+  "payouts": [
+    {
+      "address": "0x4B7d33F41817224832a212bB8042F548C40dEE73",
+      "usd": 0.5,
+      "maxUsd": 1.5,
+      "token": "BNB",
+      "label": "demo-payee-1",
+      "amount": "0.001150206491052647",
+      "priceUsd": 434.70455426,
+      "txs": [
+        {
+          "kind": "payout",
+          "status": "confirmed",
+          "txHash": "0x86d19eba3cc7305df8a041f02c5ebb38664683ec67195003329ae4b5baf8943d",
+          "broadcasts": 1,
+          "url": "https://testnet.bscscan.com/tx/0x86d19eba3cc7305df8a041f02c5ebb38664683ec67195003329ae4b5baf8943d",
+          "blockNumber": 149020602,
+          "gasUsed": "21000",
+          "effectiveGasPrice": "100000000"
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "address": "0xa9818B94B4d90640474f709197cf7BD0991D078D",
+      "usd": 0.75,
+      "maxUsd": 1.5,
+      "token": "BNB",
+      "label": "demo-payee-2",
+      "amount": "0.001725309736578971",
+      "priceUsd": 434.70455426,
+      "txs": [
+        {
+          "kind": "payout",
+          "status": "confirmed",
+          "txHash": "0x2c8a8972323618a256f4baa4f31393c7a47fffb2a28b359f0b9e22edab5a035a",
+          "broadcasts": 1,
+          "url": "https://testnet.bscscan.com/tx/0x2c8a8972323618a256f4baa4f31393c7a47fffb2a28b359f0b9e22edab5a035a",
+          "blockNumber": 149020643,
+          "gasUsed": "21000",
+          "effectiveGasPrice": "100000000"
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "address": "0x2399c78D4aC25d71Fda3effe9ccD9c88f69f8a42",
+      "usd": 1,
+      "maxUsd": 1.5,
+      "token": "BNB",
+      "label": "demo-payee-3",
+      "amount": "0.002300412982105295",
+      "priceUsd": 434.70455426,
+      "txs": [
+        {
+          "kind": "payout",
+          "status": "confirmed",
+          "txHash": "0x51261680211ca5f4123b55fdaba79adb3cefd6af5115b6bed0704d5171dbe7a0",
+          "broadcasts": 1,
+          "url": "https://testnet.bscscan.com/tx/0x51261680211ca5f4123b55fdaba79adb3cefd6af5115b6bed0704d5171dbe7a0",
+          "blockNumber": 149020702,
+          "gasUsed": "21000",
+          "effectiveGasPrice": "100000000"
+        }
+      ],
+      "status": "confirmed"
+    },
+    {
+      "address": "0x1eE9d3cF36C96154d9C199A072732a53157C5898",
+      "usd": 0.5,
+      "maxUsd": 1.5,
+      "token": "WBNB",
+      "label": "demo-payee-4",
+      "amount": "0.001150206491052647",
+      "priceUsd": 434.70455426,
+      "txs": [
+        {
+          "kind": "wrap",
+          "status": "confirmed",
+          "txHash": "0x58c4cf5cd157d5045c99def445445f13a23ff66cbd61e3ea7cff09ea644ed296",
+          "broadcasts": 1,
+          "url": "https://testnet.bscscan.com/tx/0x58c4cf5cd157d5045c99def445445f13a23ff66cbd61e3ea7cff09ea644ed296",
+          "blockNumber": 149020719,
+          "gasUsed": "45038",
+          "effectiveGasPrice": "100000000"
+        },
+        {
+          "kind": "payout",
+          "status": "confirmed",
+          "txHash": "0xc69225cd5895eaafc84783911738d1ef88f2dc588a264b88717a46fd16510301",
+          "broadcasts": 1,
+          "url": "https://testnet.bscscan.com/tx/0xc69225cd5895eaafc84783911738d1ef88f2dc588a264b88717a46fd16510301",
+          "blockNumber": 149020743,
+          "gasUsed": "46806",
+          "effectiveGasPrice": "100000000"
+        }
+      ],
+      "status": "confirmed"
+    }
+  ],
+  "stoppedBecause": null,
+  "budget": {
+    "balanceBnb": "0.1",
+    "needBnb": "0.00637613570078956",
+    "valueBnb": "0.00632613570078956",
+    "gasBoundBnb": "0.00005",
+    "wrapBnb": "0.001150206491052647",
+    "txs": 5,
+    "priceUsd": 434.70455426
+  },
+  "sendsStillInFlightAtExit": 0,
+  "breaker": {
+    "open": null,
+    "events": []
+  },
+  "tunnel": {
+    "setupMs": 10420.7,
+    "startedAt": "2026-12-17T14:46:49.667Z",
+    "opts": {
+      "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+      "disableCoverTraffic": false,
+      "disablePoissonTraffic": false
+    }
+  },
+  "decisions": {
+    "MIXNET": 43,
+    "CLEARNET_EXCEPTION": 14,
+    "DENY": 0
+  },
+  "finishedAt": "2026-12-17T14:48:40.509Z"
+}

@@ -1,0 +1,76 @@
+{
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "agent": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+  "confirmed": 4,
+  "payouts": [
+    {
+      "day": "2026-12-17",
+      "payee": "0x4B7d33F41817224832a212bB8042F548C40dEE73",
+      "token": "BNB",
+      "usd": 0.5,
+      "amountWei": "1150206491052647",
+      "priceAnswer": "43470455426",
+      "status": "confirmed",
+      "txHash": "0x86d19eba3cc7305df8a041f02c5ebb38664683ec67195003329ae4b5baf8943d",
+      "explorerUrl": "https://testnet.bscscan.com/tx/0x86d19eba3cc7305df8a041f02c5ebb38664683ec67195003329ae4b5baf8943d",
+      "blockNumber": 149020602,
+      "reason": null
+    },
+    {
+      "day": "2026-12-17",
+      "payee": "0xa9818B94B4d90640474f709197cf7BD0991D078D",
+      "token": "BNB",
+      "usd": 0.75,
+      "amountWei": "1725309736578971",
+      "priceAnswer": "43470455426",
+      "status": "confirmed",
+      "txHash": "0x2c8a8972323618a256f4baa4f31393c7a47fffb2a28b359f0b9e22edab5a035a",
+      "explorerUrl": "https://testnet.bscscan.com/tx/0x2c8a8972323618a256f4baa4f31393c7a47fffb2a28b359f0b9e22edab5a035a",
+      "blockNumber": 149020643,
+      "reason": null
+    },
+    {
+      "day": "2026-12-17",
+      "payee": "0x2399c78D4aC25d71Fda3effe9ccD9c88f69f8a42",
+      "token": "BNB",
+      "usd": 1,
+      "amountWei": "2300412982105295",
+      "priceAnswer": "43470455426",
+      "status": "confirmed",
+      "txHash": "0x51261680211ca5f4123b55fdaba79adb3cefd6af5115b6bed0704d5171dbe7a0",
+      "explorerUrl": "https://testnet.bscscan.com/tx/0x51261680211ca5f4123b55fdaba79adb3cefd6af5115b6bed0704d5171dbe7a0",
+      "blockNumber": 149020702,
+      "reason": null
+    },
+    {
+      "day": "2026-12-17",
+      "payee": "0x1eE9d3cF36C96154d9C199A072732a53157C5898",
+      "token": "WBNB",
+      "usd": 0.5,
+      "amountWei": "1150206491052647",
+      "priceAnswer": "43470455426",
+      "status": "confirmed",
+      "txHash": "0xc69225cd5895eaafc84783911738d1ef88f2dc588a264b88717a46fd16510301",
+      "explorerUrl": "https://testnet.bscscan.com/tx/0xc69225cd5895eaafc84783911738d1ef88f2dc588a264b88717a46fd16510301",
+      "blockNumber": 149020743,
+      "reason": null
+    }
+  ],
+  "wraps": [
+    {
+      "day": "2026-12-17",
+      "amountWei": "1150206491052647",
+      "status": "confirmed",
+      "txHash": "0x58c4cf5cd157d5045c99def445445f13a23ff66cbd61e3ea7cff09ea644ed296",
+      "explorerUrl": "https://testnet.bscscan.com/tx/0x58c4cf5cd157d5045c99def445445f13a23ff66cbd61e3ea7cff09ea644ed296",
+      "blockNumber": 149020719
+    }
+  ],
+  "journal": {
+    "file": "state/journal-bsc-testnet.jsonl",
+    "verified": true,
+    "entries": 15,
+    "rootHash": "197864c0695d49579c56de93a87ff0b4df9f1e90775bbb43c61da7bcea860307"
+  }
+}

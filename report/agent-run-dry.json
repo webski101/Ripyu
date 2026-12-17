@@ -1,0 +1,237 @@
+{
+  "startedAt": "2026-12-17T14:45:47.066Z",
+  "dryRun": true,
+  "network": "bsc-testnet",
+  "chainId": 97,
+  "agent": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+  "node": "v24.14.1",
+  "guard": {
+    "mode": "enforce",
+    "profile": "agent",
+    "ledger": "C:\\Users\\USER\\Ripyu\\ledger\\agent-dry.jsonl"
+  },
+  "steps": [
+    {
+      "name": "tunnel.setup",
+      "ok": true,
+      "ms": 10727.2,
+      "setupMs": 10727.1,
+      "startedAt": "2026-12-17T14:45:47.066Z",
+      "opts": {
+        "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+        "disableCoverTraffic": false,
+        "disablePoissonTraffic": false
+      }
+    },
+    {
+      "name": "mixnet.exit-ip",
+      "ok": true,
+      "ms": 8761,
+      "exitIp": "185.100.86.122"
+    },
+    {
+      "name": "rpc.eth_chainId",
+      "ok": true,
+      "ms": 7206.3,
+      "chainId": 97
+    },
+    {
+      "name": "feed.verify",
+      "ok": true,
+      "ms": 5131.4,
+      "description": "BNB / USD",
+      "decimals": 8
+    },
+    {
+      "name": "journal.recover",
+      "ok": true,
+      "ms": 0.6,
+      "results": []
+    },
+    {
+      "name": "feed.latestRoundData",
+      "ok": true,
+      "ms": 865.3,
+      "roundId": "36893488147419197592",
+      "answer": "43470455426",
+      "decimals": 8,
+      "usd": 434.70455426,
+      "updatedAt": 1797518133,
+      "ageSec": 645
+    },
+    {
+      "name": "Wrapped BNB",
+      "ok": true,
+      "ms": 5063.2,
+      "address": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+      "symbol": "WBNB",
+      "decimals": 18,
+      "codeBytes": 3124
+    },
+    {
+      "name": "budget.check",
+      "ok": true,
+      "ms": 4214.8,
+      "balanceBnb": "0.1",
+      "needBnb": "0.00637613570078956",
+      "valueBnb": "0.00632613570078956",
+      "gasBoundBnb": "0.00005",
+      "wrapBnb": "0.001150206491052647",
+      "txs": 5,
+      "priceUsd": 434.70455426
+    }
+  ],
+  "recovered": [],
+  "plan": {
+    "day": "2026-12-17",
+    "accepted": [
+      {
+        "address": "0x4B7d33F41817224832a212bB8042F548C40dEE73",
+        "usd": 0.5,
+        "maxUsd": 1.5,
+        "token": "BNB",
+        "label": "demo-payee-1"
+      },
+      {
+        "address": "0xa9818B94B4d90640474f709197cf7BD0991D078D",
+        "usd": 0.75,
+        "maxUsd": 1.5,
+        "token": "BNB",
+        "label": "demo-payee-2"
+      },
+      {
+        "address": "0x2399c78D4aC25d71Fda3effe9ccD9c88f69f8a42",
+        "usd": 1,
+        "maxUsd": 1.5,
+        "token": "BNB",
+        "label": "demo-payee-3"
+      },
+      {
+        "address": "0x1eE9d3cF36C96154d9C199A072732a53157C5898",
+        "usd": 0.5,
+        "maxUsd": 1.5,
+        "token": "WBNB",
+        "label": "demo-payee-4"
+      }
+    ],
+    "rejected": [],
+    "plannedUsd": 2.75,
+    "todayUsdBefore": 0
+  },
+  "payouts": [
+    {
+      "address": "0x4B7d33F41817224832a212bB8042F548C40dEE73",
+      "usd": 0.5,
+      "maxUsd": 1.5,
+      "token": "BNB",
+      "label": "demo-payee-1",
+      "amount": "0.001150206491052647",
+      "priceUsd": 434.70455426,
+      "txs": [
+        {
+          "kind": "payout",
+          "status": "dry-run",
+          "txHash": "0x86d19eba3cc7305df8a041f02c5ebb38664683ec67195003329ae4b5baf8943d",
+          "nonce": 0,
+          "gas": "25200",
+          "gasPrice": "100000000",
+          "rawBytes": 109
+        }
+      ],
+      "status": "dry-run"
+    },
+    {
+      "address": "0xa9818B94B4d90640474f709197cf7BD0991D078D",
+      "usd": 0.75,
+      "maxUsd": 1.5,
+      "token": "BNB",
+      "label": "demo-payee-2",
+      "amount": "0.001725309736578971",
+      "priceUsd": 434.70455426,
+      "txs": [
+        {
+          "kind": "payout",
+          "status": "dry-run",
+          "txHash": "0xacbaca67f958574070bb82b965e22787608c41b7f52362a365e5ca6501cc3b30",
+          "nonce": 0,
+          "gas": "25200",
+          "gasPrice": "100000000",
+          "rawBytes": 109
+        }
+      ],
+      "status": "dry-run"
+    },
+    {
+      "address": "0x2399c78D4aC25d71Fda3effe9ccD9c88f69f8a42",
+      "usd": 1,
+      "maxUsd": 1.5,
+      "token": "BNB",
+      "label": "demo-payee-3",
+      "amount": "0.002300412982105295",
+      "priceUsd": 434.70455426,
+      "txs": [
+        {
+          "kind": "payout",
+          "status": "dry-run",
+          "txHash": "0xb526a53f9459fc322bcba7fc64ea631300e07dabd87120ad02c62cde17cbb178",
+          "nonce": 0,
+          "gas": "25200",
+          "gasPrice": "100000000",
+          "rawBytes": 109
+        }
+      ],
+      "status": "dry-run"
+    },
+    {
+      "address": "0x1eE9d3cF36C96154d9C199A072732a53157C5898",
+      "usd": 0.5,
+      "maxUsd": 1.5,
+      "token": "WBNB",
+      "label": "demo-payee-4",
+      "amount": "0.001150206491052647",
+      "priceUsd": 434.70455426,
+      "txs": [
+        {
+          "kind": "wrap",
+          "status": "dry-run",
+          "txHash": "0xeb3a0e0fb3b0f94233712f92c7cfa206813258985050aaa3bc7e54f5f3863ed6",
+          "nonce": 0,
+          "gas": "54501",
+          "gasPrice": "100000000",
+          "rawBytes": 113
+        }
+      ],
+      "note": "dry run: the WBNB transfer is signed only after the wrap confirms"
+    }
+  ],
+  "stoppedBecause": null,
+  "budget": {
+    "balanceBnb": "0.1",
+    "needBnb": "0.00637613570078956",
+    "valueBnb": "0.00632613570078956",
+    "gasBoundBnb": "0.00005",
+    "wrapBnb": "0.001150206491052647",
+    "txs": 5,
+    "priceUsd": 434.70455426
+  },
+  "sendsStillInFlightAtExit": 0,
+  "breaker": {
+    "open": null,
+    "events": []
+  },
+  "tunnel": {
+    "setupMs": 10727.1,
+    "startedAt": "2026-12-17T14:45:47.066Z",
+    "opts": {
+      "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+      "disableCoverTraffic": false,
+      "disablePoissonTraffic": false
+    }
+  },
+  "decisions": {
+    "MIXNET": 29,
+    "CLEARNET_EXCEPTION": 14,
+    "DENY": 0
+  },
+  "finishedAt": "2026-12-17T14:46:47.558Z"
+}

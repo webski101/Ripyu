@@ -1,0 +1,108 @@
+{
+  "ledger": "ledger/agent.jsonl",
+  "ledgerVerified": true,
+  "ledgerEntries": 57,
+  "ledgerRootHash": "4d0f7aa572643eb0c6214053405d1fd279f46dd4a520c67929dc0f07627aaf5f",
+  "manifestFlows": [
+    {
+      "id": "nym-api",
+      "route": "clearnet-exception",
+      "observed": true
+    },
+    {
+      "id": "nym-api-dns",
+      "route": "clearnet-exception",
+      "observed": true
+    },
+    {
+      "id": "nym-gateway",
+      "route": "clearnet-exception",
+      "observed": true
+    },
+    {
+      "id": "nym-gateway-dns",
+      "route": "clearnet-exception",
+      "observed": true
+    },
+    {
+      "id": "bsc-testnet-rpc",
+      "route": "mixnet",
+      "observed": true
+    },
+    {
+      "id": "echo-ipify",
+      "route": "mixnet",
+      "observed": true
+    }
+  ],
+  "observed": [
+    {
+      "layer": "mixfetch",
+      "scheme": "https",
+      "host": "bsc-testnet-dataseed.bnbchain.org",
+      "port": 443,
+      "flowId": "bsc-testnet-rpc",
+      "decision": "MIXNET",
+      "reason": "declared mixnet flow",
+      "count": 42,
+      "firstSeen": "2026-12-17T14:47:09.322Z"
+    },
+    {
+      "layer": "mixfetch",
+      "scheme": "https",
+      "host": "api.ipify.org",
+      "port": 443,
+      "flowId": "echo-ipify",
+      "decision": "MIXNET",
+      "reason": "declared mixnet flow",
+      "count": 1,
+      "firstSeen": "2026-12-17T14:47:00.092Z"
+    },
+    {
+      "layer": "fetch",
+      "scheme": "https",
+      "host": "validator.nymtech.net",
+      "port": 443,
+      "flowId": "nym-api",
+      "decision": "CLEARNET_EXCEPTION",
+      "reason": "declared clearnet exception (fetch)",
+      "count": 7,
+      "firstSeen": "2026-12-17T14:46:49.752Z"
+    },
+    {
+      "layer": "dns",
+      "scheme": "dns",
+      "host": "validator.nymtech.net",
+      "port": 53,
+      "flowId": "nym-api-dns",
+      "decision": "CLEARNET_EXCEPTION",
+      "reason": "declared clearnet exception (dns)",
+      "count": 3,
+      "firstSeen": "2026-12-17T14:46:49.769Z"
+    },
+    {
+      "layer": "websocket",
+      "scheme": "wss",
+      "host": "gateway7.petroff-staking.space",
+      "port": 9001,
+      "flowId": "nym-gateway",
+      "decision": "CLEARNET_EXCEPTION",
+      "reason": "declared clearnet exception (websocket)",
+      "count": 2,
+      "firstSeen": "2026-12-17T14:46:51.584Z"
+    },
+    {
+      "layer": "dns",
+      "scheme": "dns",
+      "host": "gateway7.petroff-staking.space",
+      "port": 53,
+      "flowId": "nym-gateway-dns",
+      "decision": "CLEARNET_EXCEPTION",
+      "reason": "declared clearnet exception (dns)",
+      "count": 2,
+      "firstSeen": "2026-12-17T14:46:51.589Z"
+    }
+  ],
+  "undeclaredFlows": 0,
+  "deniedDecisions": 0
+}
