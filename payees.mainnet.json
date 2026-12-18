@@ -1,0 +1,15 @@
+[
+  {
+    "label": "mainnet-payee-1",
+    "address": "0xAd121b2814f674d1408Ce182D4fF7D5FE953383A",
+    "usd": 0.1,
+    "maxUsd": 0.25
+  },
+  {
+    "label": "mainnet-payee-2",
+    "address": "0xeeC14DA3aB51C8b1e30a4Db8c0735Bdf9c779d45",
+    "usd": 0.1,
+    "maxUsd": 0.25,
+    "token": "WBNB"
+  }
+]

@@ -1,0 +1,221 @@
+{
+  "startedAt": "2026-12-18T08:35:57.489Z",
+  "dryRun": false,
+  "network": "bsc-mainnet",
+  "maxSpendUsd": 2,
+  "chainId": 56,
+  "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "agentRegistry": "eip155:56:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "owner": "0x3Ad89C454825Da12c5AF4654Ea7a52194AF0b669",
+  "guard": {
+    "mode": "enforce",
+    "profile": "agent",
+    "ledger": "C:\\Users\\USER\\Ripyu\\ledger\\identity-mainnet.jsonl"
+  },
+  "steps": [
+    {
+      "setupMs": 31352.6,
+      "startedAt": "2026-12-18T08:35:57.490Z",
+      "opts": {
+        "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+        "disableCoverTraffic": false,
+        "disablePoissonTraffic": false
+      },
+      "name": "tunnel.setup",
+      "ok": true,
+      "ms": 31352.8
+    },
+    {
+      "exitIp": "213.210.21.111",
+      "name": "mixnet.exit-ip",
+      "ok": true,
+      "ms": 12567.4
+    },
+    {
+      "chainId": 56,
+      "name": "rpc.eth_chainId",
+      "ok": true,
+      "ms": 16003.5
+    },
+    {
+      "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "contractName": "AgentIdentity",
+      "symbol": "AGENT",
+      "version": "2.0.0",
+      "eip712": "ERC8004IdentityRegistry v1",
+      "codeBytes": 130,
+      "name": "registry.verify",
+      "ok": true,
+      "ms": 14634.9
+    },
+    {
+      "description": "BNB / USD",
+      "decimals": 8,
+      "name": "feed.verify",
+      "ok": true,
+      "ms": 4755.2
+    },
+    {
+      "roundId": "55340232221132338003",
+      "answer": "43154400000",
+      "decimals": 8,
+      "usd": 431.544,
+      "updatedAt": 1797583005,
+      "ageSec": 31,
+      "name": "feed.latestRoundData",
+      "ok": true,
+      "ms": 1090.5
+    },
+    {
+      "results": [],
+      "name": "journal.recover",
+      "ok": true,
+      "ms": 3
+    },
+    {
+      "balanceBnb": "0.001542454212223009",
+      "gasBoundBnb": "0.000125",
+      "gasPriceGwei": 0.05,
+      "spendCap": {
+        "maxSpendUsd": 2,
+        "capWei": "4634521624677900",
+        "reservedWei": "1250000000000000",
+        "reservedUsd": 0.53943
+      },
+      "name": "budget.check",
+      "ok": true,
+      "ms": 6133.2
+    },
+    {
+      "agentId": "425261",
+      "txHash": "0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf",
+      "name": "identity.from-receipt",
+      "ok": true,
+      "ms": 945.4
+    },
+    {
+      "agentId": "425261",
+      "owner": "0x3Ad89C454825Da12c5AF4654Ea7a52194AF0b669",
+      "name": "identity.owner",
+      "ok": true,
+      "ms": 2520.3
+    },
+    {
+      "balanceBnb": "0.001537110062223009",
+      "gasBoundBnb": "0.000125",
+      "gasPriceGwei": 0.05,
+      "spendCap": {
+        "maxSpendUsd": 2,
+        "capWei": "4634521624677900",
+        "reservedWei": "2500000000000000",
+        "reservedUsd": 1.07886
+      },
+      "name": "budget.check",
+      "ok": true,
+      "ms": 8133
+    },
+    {
+      "agentId": "425261",
+      "tokenURIMatches": true,
+      "agentWallet": "0x3Ad89C454825Da12c5AF4654Ea7a52194AF0b669",
+      "agentURIBytes": 1429,
+      "name": "identity.verify",
+      "ok": true,
+      "ms": 8998.3
+    }
+  ],
+  "agentId": "425261",
+  "txs": [
+    {
+      "kind": "identity-register",
+      "status": "confirmed",
+      "txHash": "0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf",
+      "broadcasts": 1,
+      "url": "https://bscscan.com/tx/0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf",
+      "blockNumber": 140034407,
+      "gasUsed": "106883",
+      "effectiveGasPrice": "50000000"
+    },
+    {
+      "kind": "identity-uri",
+      "status": "confirmed",
+      "txHash": "0xff280be991b7a888494c749f91733714a3d699a3355f5615a9ed0a9391942131",
+      "broadcasts": 1,
+      "url": "https://bscscan.com/tx/0xff280be991b7a888494c749f91733714a3d699a3355f5615a9ed0a9391942131",
+      "blockNumber": 140034469,
+      "gasUsed": "1088811",
+      "effectiveGasPrice": "50000000"
+    }
+  ],
+  "stoppedBecause": null,
+  "budget": {
+    "balanceBnb": "0.001537110062223009",
+    "gasBoundBnb": "0.000125",
+    "gasPriceGwei": 0.05,
+    "spendCap": {
+      "maxSpendUsd": 2,
+      "capWei": "4634521624677900",
+      "reservedWei": "2500000000000000",
+      "reservedUsd": 1.07886
+    }
+  },
+  "file": {
+    "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+    "name": "Ripyu",
+    "description": "BNB Chain payout agent. Every network request goes through the Nym mixnet with cover traffic on; a fail-closed guard blocks any request that tries to skip it; every network decision and every transaction is logged to a SHA-256 hash-chained ledger.",
+    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzA3MDkwZiIvPjxwYXRoIGQ9Ik0xNiA0LjUgMjYgMTAuMjV2MTEuNUwxNiAyNy41IDYgMjEuNzV2LTExLjVaIiBmaWxsPSJub25lIiBzdHJva2U9IiNmMGI5MGIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMC41IDE5LjUgMTMuOCAxM2w0LjQgNi44IDMuMy02LjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNlZTBiMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=",
+    "services": [],
+    "x402Support": false,
+    "active": true,
+    "registrations": [
+      {
+        "agentId": 425261,
+        "agentRegistry": "eip155:56:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
+      }
+    ]
+  },
+  "agentURIBytes": 1429,
+  "onChain": {
+    "agentId": "425261",
+    "tokenURIMatches": true,
+    "agentWallet": "0x3Ad89C454825Da12c5AF4654Ea7a52194AF0b669",
+    "agentURIBytes": 1429
+  },
+  "history": [
+    {
+      "kind": "identity-register",
+      "status": "confirmed",
+      "txHash": "0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf",
+      "explorerUrl": "https://bscscan.com/tx/0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf",
+      "blockNumber": 140034407
+    },
+    {
+      "kind": "identity-uri",
+      "status": "confirmed",
+      "txHash": "0xff280be991b7a888494c749f91733714a3d699a3355f5615a9ed0a9391942131",
+      "explorerUrl": "https://bscscan.com/tx/0xff280be991b7a888494c749f91733714a3d699a3355f5615a9ed0a9391942131",
+      "blockNumber": 140034469
+    }
+  ],
+  "spendCap": {
+    "maxSpendUsd": 2,
+    "capWei": "4634521624677900",
+    "reservedWei": "2500000000000000",
+    "reservedUsd": 1.07886
+  },
+  "tunnel": {
+    "setupMs": 31352.6,
+    "startedAt": "2026-12-18T08:35:57.490Z",
+    "opts": {
+      "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+      "disableCoverTraffic": false,
+      "disablePoissonTraffic": false
+    }
+  },
+  "decisions": {
+    "MIXNET": 30,
+    "CLEARNET_EXCEPTION": 16,
+    "DENY": 0
+  },
+  "finishedAt": "2026-12-18T08:38:11.111Z"
+}

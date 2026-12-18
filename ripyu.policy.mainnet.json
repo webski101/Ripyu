@@ -1,0 +1,13 @@
+{
+  "_note": "Mainnet demo policy: two payouts of $0.10 (one BNB, one WBNB). Payee keys are PAYEE_KEY_MAINNET_1/2 in .env, so the funds can be recovered. Every run also needs --max-spend-usd.",
+  "network": "bsc-mainnet",
+  "dailyCapUsd": 0.5,
+  "maxPriceAgeSec": 60,
+  "maxPriceMovePct": 2,
+  "maxConsecutiveRpcFailures": 3,
+  "maxGasPriceGwei": 0.5,
+  "allowlist": [
+    "0xAd121b2814f674d1408Ce182D4fF7D5FE953383A",
+    "0xeeC14DA3aB51C8b1e30a4Db8c0735Bdf9c779d45"
+  ]
+}
