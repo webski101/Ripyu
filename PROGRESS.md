@@ -7,8 +7,8 @@
 | 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
-| 5. Dashboard | **BUILT and redesigned, awaiting a passing dashboard dry run on the developer's machine**: 84/84 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
-| 6–7 | not started |
+| 5. Dashboard | **PASSED** 2026-12-18: bypass suite and payout dry run from the dashboard through the real mixnet; 84/84 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
+| 6–7 | next: Phase 6 stretch goals |
 
 ## Phase 5: Dashboard (`npm run dashboard`)
 
@@ -99,7 +99,14 @@ test: argv off, env off and an argv profile switch all stay `enforce`/`agent`, a
 - Change after that run: the exit-IP echo (a read-only GET) is retried once in the same tunnel. A first failure
   is printed as `[retry]` and kept in the run file (`attempts`, `failures`), not hidden; two failures still stop the
   run before anything is signed. Test added.
-- Still to do: a passing payout dry run from the dashboard.
+- **Payout dry run from the dashboard, 2026-12-18 05:27 UTC: PASSED** (exit code 0). Tunnel 14211.4 ms, exit-IP
+  echo through the mixnet on the first attempt (exit 213.183.63.103), chain id 97, feed `BNB / USD` verified,
+  price 431.12167451 USD (age 194 s), WBNB contract checked, budget check passed (balance 0.09365837989921044 BNB,
+  need 0.006428709683584261 BNB), 4 payouts planned and signed as `dry-run`, nothing sent. Decisions:
+  MIXNET 29, CLEARNET_EXCEPTION 14, DENY 0 (`ledger/agent-dry-dashboard.jsonl`, `report/agent-run-dry-dashboard.json`).
+- `npm run verify-ledger`: all 8 ledgers OK. Undeclared flows in the dashboard dry-run ledger: 0.
+- Routing report rebuilt offline with the new ledger: still 5/5 PASSED; undeclared flows 0 across 5 application
+  ledgers (the dashboard bypass-suite ledger stays in the bypass section). No unmasked direct IP anywhere (checked).
 - Layout fix after the developer's screenshot: the live feed scrolled sideways on narrow screens; long hosts
   and reasons now wrap (page overflow 0 from 320 px to 1440 px).
 

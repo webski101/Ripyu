@@ -1,13 +1,13 @@
 {
   "kind": "ripyu-routing-report",
-  "generatedAt": "2026-12-17T15:04:59.837Z",
+  "generatedAt": "2026-12-18T05:30:15.604Z",
   "measuredAt": "2026-12-17T15:00:51.524Z",
   "checks": [
     {
       "id": "flows",
       "title": "Every outbound flow declared, mixnet or clearnet with a reason",
       "status": "PASSED",
-      "detail": "undeclared flows: 0 across 4 application ledgers; DENY in application runs: 0"
+      "detail": "undeclared flows: 0 across 5 application ledgers; DENY in application runs: 0"
     },
     {
       "id": "echo",
@@ -56,7 +56,8 @@
           "ledger/agent.jsonl": 7,
           "ledger/agent-dry.jsonl": 7,
           "ledger/report.jsonl": 7,
-          "ledger/observe.jsonl": 7
+          "ledger/observe.jsonl": 7,
+          "ledger/agent-dry-dashboard.jsonl": 14
         }
       },
       {
@@ -77,7 +78,8 @@
           "ledger/agent.jsonl": 3,
           "ledger/agent-dry.jsonl": 3,
           "ledger/report.jsonl": 3,
-          "ledger/observe.jsonl": 3
+          "ledger/observe.jsonl": 3,
+          "ledger/agent-dry-dashboard.jsonl": 7
         }
       },
       {
@@ -98,7 +100,8 @@
           "ledger/agent.jsonl": 2,
           "ledger/agent-dry.jsonl": 2,
           "ledger/report.jsonl": 2,
-          "ledger/observe.jsonl": 2
+          "ledger/observe.jsonl": 2,
+          "ledger/agent-dry-dashboard.jsonl": 4
         }
       },
       {
@@ -119,7 +122,8 @@
           "ledger/agent.jsonl": 2,
           "ledger/agent-dry.jsonl": 2,
           "ledger/report.jsonl": 2,
-          "ledger/observe.jsonl": 2
+          "ledger/observe.jsonl": 2,
+          "ledger/agent-dry-dashboard.jsonl": 4
         }
       },
       {
@@ -140,7 +144,8 @@
           "ledger/agent.jsonl": 42,
           "ledger/agent-dry.jsonl": 28,
           "ledger/report.jsonl": 88,
-          "ledger/observe.jsonl": 8
+          "ledger/observe.jsonl": 8,
+          "ledger/agent-dry-dashboard.jsonl": 28
         }
       },
       {
@@ -161,7 +166,8 @@
           "ledger/agent.jsonl": 1,
           "ledger/agent-dry.jsonl": 1,
           "ledger/report.jsonl": 1,
-          "ledger/observe.jsonl": 1
+          "ledger/observe.jsonl": 1,
+          "ledger/agent-dry-dashboard.jsonl": 2
         }
       },
       {
@@ -180,7 +186,8 @@
           "ledger/agent.jsonl": 0,
           "ledger/agent-dry.jsonl": 0,
           "ledger/report.jsonl": 1,
-          "ledger/observe.jsonl": 0
+          "ledger/observe.jsonl": 0,
+          "ledger/agent-dry-dashboard.jsonl": 0
         }
       },
       {
@@ -198,7 +205,8 @@
           "ledger/agent.jsonl": 0,
           "ledger/agent-dry.jsonl": 0,
           "ledger/report.jsonl": 90,
-          "ledger/observe.jsonl": 0
+          "ledger/observe.jsonl": 0,
+          "ledger/agent-dry-dashboard.jsonl": 0
         }
       },
       {
@@ -216,7 +224,8 @@
           "ledger/agent.jsonl": 0,
           "ledger/agent-dry.jsonl": 0,
           "ledger/report.jsonl": 2,
-          "ledger/observe.jsonl": 0
+          "ledger/observe.jsonl": 0,
+          "ledger/agent-dry-dashboard.jsonl": 0
         }
       },
       {
@@ -234,7 +243,8 @@
           "ledger/agent.jsonl": 0,
           "ledger/agent-dry.jsonl": 0,
           "ledger/report.jsonl": 1,
-          "ledger/observe.jsonl": 0
+          "ledger/observe.jsonl": 0,
+          "ledger/agent-dry-dashboard.jsonl": 0
         }
       },
       {
@@ -252,7 +262,8 @@
           "ledger/agent.jsonl": 0,
           "ledger/agent-dry.jsonl": 0,
           "ledger/report.jsonl": 1,
-          "ledger/observe.jsonl": 0
+          "ledger/observe.jsonl": 0,
+          "ledger/agent-dry-dashboard.jsonl": 0
         }
       },
       {
@@ -270,7 +281,8 @@
           "ledger/agent.jsonl": 0,
           "ledger/agent-dry.jsonl": 0,
           "ledger/report.jsonl": 1,
-          "ledger/observe.jsonl": 0
+          "ledger/observe.jsonl": 0,
+          "ledger/agent-dry-dashboard.jsonl": 0
         }
       },
       {
@@ -288,7 +300,8 @@
           "ledger/agent.jsonl": 0,
           "ledger/agent-dry.jsonl": 0,
           "ledger/report.jsonl": 1,
-          "ledger/observe.jsonl": 0
+          "ledger/observe.jsonl": 0,
+          "ledger/agent-dry-dashboard.jsonl": 0
         }
       }
     ],
@@ -382,6 +395,49 @@
           "nym-gateway-dns": 2,
           "echo-ipify": 1,
           "bsc-testnet-rpc": 8
+        }
+      },
+      {
+        "file": "ledger/agent-dry-dashboard.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 59,
+        "rootHash": "08b66e1d1327ac400f1946c087568996ec62ab1c058558bcc73add842caec76c",
+        "decisions": {
+          "CLEARNET_EXCEPTION": 29,
+          "MIXNET": 30
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {
+          "nym-api": 14,
+          "nym-api-dns": 7,
+          "nym-gateway": 4,
+          "nym-gateway-dns": 4,
+          "echo-ipify": 2,
+          "bsc-testnet-rpc": 28
+        }
+      },
+      {
+        "file": "ledger/leaks-dashboard.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 99,
+        "rootHash": "73387d8b0670716c3d6fc6a6f9856dabe5e79bf849644f4f3e235f9d7350dbec",
+        "decisions": {
+          "DENY": 48,
+          "CLEARNET_EXCEPTION": 42,
+          "MIXNET": 9
+        },
+        "undeclared": 36,
+        "denied": 48,
+        "byFlow": {
+          "bsc-testnet-rpc": 15,
+          "nym-api": 24,
+          "nym-api-dns": 9,
+          "nym-gateway": 6,
+          "nym-gateway-dns": 6,
+          "echo-ipify": 3
         }
       },
       {
