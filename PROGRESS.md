@@ -54,8 +54,12 @@
   1. `npm ci`;
   2. `npm test`;
   3. `npm run verify-ledger`;
-  4. `report:build` and `site:build`, then `git diff -I'[Gg]enerated' --exit-code`, so the committed report and
-     website must be exactly what the committed evidence produces.
+  4. `report:build` and `site:build`, then `git diff -I'[Gg]enerated' -I'"nodeBuildingThisReport"' --exit-code`, so the committed
+     report and website must be exactly what the committed evidence produces. Only the build timestamp
+     and the building Node version may differ.
+  - The first run (50375782076) passed on Node 22 and failed on Node 24 at this step: `report.json` records
+    `nodeBuildingThisReport`, and the committed copy was built on v22.23.5. That field is now excluded
+    by name.
 - Actions pinned to commits: checkout v7.0.1, setup-node v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`
   (a lightweight tag, checked with `git ls-remote`).
 - Rehearsed in a fresh clone with no `.env`: 104/104 tests, 14 ledgers OK, rebuilt report and site

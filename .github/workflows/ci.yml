@@ -5,7 +5,8 @@ name: Verify
 #   2. every committed guard ledger and payout journal: each SHA-256 hash chain is recomputed,
 #      so an edited entry fails the build;
 #   3. the routing report and the website are rebuilt from the committed ledgers and run files and
-#      must match the committed copies exactly (only the "generated at" timestamp may differ).
+#      must match the committed copies exactly. Only two lines may differ, because they describe the
+#      rebuild itself: the "generated at" timestamp and the Node version that built the report.
 on:
   push:
   pull_request:
@@ -37,5 +38,5 @@ jobs:
         run: |
           npm run report:build
           npm run site:build
-      - name: Rebuilt files match the committed ones
-        run: git diff -I'[Gg]enerated' --exit-code --stat
+      - name: Rebuilt files match the committed ones (diff shown on failure)
+        run: git diff -I'[Gg]enerated' -I'"nodeBuildingThisReport"' --exit-code
