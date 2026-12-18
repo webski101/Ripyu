@@ -61,6 +61,20 @@
     "identityLinked": false
   },
   {
+    "id": "bsc-mainnet-rpc",
+    "purpose": "BSC mainnet JSON-RPC (only with --mainnet --confirm-mainnet --max-spend-usd): chain id, Chainlink BNB/USD eth_call, WBNB and ERC-8004 registry reads, balance, nonce, gas, raw transaction broadcast, receipts.",
+    "match": {
+      "scheme": "https",
+      "host": "bsc-dataseed.bnbchain.org",
+      "port": 443
+    },
+    "route": "mixnet",
+    "identityLinked": false,
+    "profiles": [
+      "agent"
+    ]
+  },
+  {
     "id": "echo-ipify",
     "purpose": "IP echo through the mixnet: records which exit IP the agent's traffic leaves from.",
     "match": {

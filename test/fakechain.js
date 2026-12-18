@@ -29,7 +29,7 @@ export class FakeChain {
   handle(method, params) {
     this.calls.push(method);
     switch (method) {
-      case 'eth_chainId': return '0x61';
+      case 'eth_chainId': return `0x${(this.chainId ?? 97).toString(16)}`;
       case 'eth_gasPrice': return '0x5f5e100';
       case 'eth_estimateGas':
         if (this.estimateFailures > 0) { this.estimateFailures -= 1; return { error: { code: 3, message: 'execution reverted' } }; }

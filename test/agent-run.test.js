@@ -96,10 +96,11 @@ test('price jump above 5% between reads trips the breaker and stops payouts', ()
   assert.ok(run.payouts.length < 4);
 });
 
-test('mainnet flags are refused in this phase', () => {
+test('mainnet flags without the spend cap are refused before any network', () => {
   const r = runAgent(tmp(), ['--mainnet', '--confirm-mainnet']);
   assert.equal(r.status, 2);
-  assert.match(r.out, /mainnet is not enabled/);
+  assert.match(r.out, /mainnet needs --max-spend-usd/);
+  assert.doesNotMatch(r.out, /tunnel\.setup/);
 });
 
 test('refuses to run without the enforcing guard', () => {

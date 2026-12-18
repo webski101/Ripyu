@@ -1,13 +1,16 @@
-// Fake tunnel for agent integration tests: mixFetch serves an in-memory BSC testnet, no network.
+// Fake tunnel for agent integration tests: mixFetch serves an in-memory BSC testnet (or, with
+// RIPYU_FAKE_NET=mainnet, an in-memory BSC mainnet at the mainnet addresses). No network.
 import { encodeFunctionResult, decodeFunctionData, parseAbi, parseTransaction, encodeEventTopics, encodeAbiParameters, keccak256, getAddress, recoverTransactionAddress } from 'viem';
 import { IDENTITY_ABI } from '../../src/chain/identity.js';
 import { FakeChain } from '../fakechain.js';
 import { AGGREGATOR_ABI } from '../../src/chain/price.js';
-import { BSC_TESTNET } from '../../src/config.js';
+import { BSC_TESTNET, BSC_MAINNET } from '../../src/config.js';
 
 const TOKEN_ABI = parseAbi(['function name() view returns (string)', 'function symbol() view returns (string)', 'function decimals() view returns (uint8)', 'function balanceOf(address) view returns (uint256)']);
 const scenario = process.env.RIPYU_FAKE_SCENARIO ?? 'ok';
+const NET = process.env.RIPYU_FAKE_NET === 'mainnet' ? BSC_MAINNET : BSC_TESTNET;
 const chain = new FakeChain();
+chain.chainId = NET.chainId;
 let reads = 0;
 let echoCalls = 0;
 const base = chain.handle.bind(chain);
@@ -16,7 +19,7 @@ chain.handle = (method, params) => {
   if (method === 'eth_getCode') return '0x6080';
   if (method === 'eth_call') {
     const { to, data } = params[0];
-    if (to.toLowerCase() === BSC_TESTNET.feeds.bnbUsd.address.toLowerCase()) {
+    if (to.toLowerCase() === NET.feeds.bnbUsd.address.toLowerCase()) {
       const { functionName } = decodeFunctionData({ abi: AGGREGATOR_ABI, data });
       if (functionName === 'description') return encodeFunctionResult({ abi: AGGREGATOR_ABI, functionName, result: 'BNB / USD' });
       if (functionName === 'decimals') return encodeFunctionResult({ abi: AGGREGATOR_ABI, functionName, result: 8 });
@@ -25,7 +28,7 @@ chain.handle = (method, params) => {
       const now = BigInt(Math.floor(Date.now() / 1000));
       return encodeFunctionResult({ abi: AGGREGATOR_ABI, functionName, result: [1n, answer, now - 10n, now - 10n, 1n] });
     }
-    if (to.toLowerCase() === BSC_TESTNET.tokens.WBNB.address.toLowerCase()) {
+    if (to.toLowerCase() === NET.tokens.WBNB.address.toLowerCase()) {
       const { functionName } = decodeFunctionData({ abi: TOKEN_ABI, data });
       const result = { name: 'Wrapped BNB', symbol: 'WBNB', decimals: 18, balanceOf: 0n }[functionName];
       return encodeFunctionResult({ abi: TOKEN_ABI, functionName, result });
@@ -35,7 +38,7 @@ chain.handle = (method, params) => {
 };
 
 // ERC-8004 Identity Registry, in memory: agentIds start after the ~3300 already on testnet.
-const REG = BSC_TESTNET.identityRegistry.address.toLowerCase();
+const REG = NET.identityRegistry.address.toLowerCase();
 const identity = { next: 3318n, owners: new Map(), uris: new Map(), pendingRegister: new Map(), pendingUri: new Map() };
 const before = chain.handle;
 chain.handle = (method, params) => {
@@ -48,7 +51,7 @@ chain.handle = (method, params) => {
       case 'symbol': return r('AGENT');
       case 'getVersion': return r('2.0.0');
       case 'supportsInterface': return r(args[0] === '0x80ac58cd');
-      case 'eip712Domain': return r(['0x0f', 'ERC8004IdentityRegistry', '1', 97n, getAddress(REG), `0x${'0'.repeat(64)}`, []]);
+      case 'eip712Domain': return r(['0x0f', 'ERC8004IdentityRegistry', '1', BigInt(NET.chainId), getAddress(REG), `0x${'0'.repeat(64)}`, []]);
       case 'register': return r(identity.next);
       case 'ownerOf': if (!identity.owners.has(args[0])) return { error: { code: 3, message: 'execution reverted' } }; return r(identity.owners.get(args[0]));
       case 'tokenURI': return r(identity.uris.get(args[0]) ?? '');
@@ -108,7 +111,7 @@ export async function mixFetch(input, init = {}) {
     return new Response(JSON.stringify({ ip: '203.0.113.7' }));
   }
   if (url.startsWith('https://checkip.amazonaws.com')) return new Response('203.0.113.7\n');
-  if (url.startsWith(BSC_TESTNET.rpc)) return rpcFetch(url, init);
+  if (url.startsWith(NET.rpc)) return rpcFetch(url, init);
   throw new Error(`fake tunnel: no route for ${url}`);
 }
 export async function stopTunnelAndExit(code = 0) {

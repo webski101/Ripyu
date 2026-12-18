@@ -1,19 +1,22 @@
 // Ripyu agent identity: register the payout agent in the official ERC-8004 Identity Registry on
-// BSC testnet, with its whole registration file on-chain (a base64 data: URI).
+// BSC (testnet by default), with its whole registration file on-chain (a base64 data: URI).
 //
 //   npm run identity       register once, then keep the agentURI in step with ripyu.identity.json
 //   npm run identity:dry   same checks; simulates register() and signs, sends nothing
+//   npm run identity:mainnet -- --confirm-mainnet --max-spend-usd=<n>
+//                          the same on BSC mainnet, gas at most $n this run
 //
 // Same rules as the payout agent: the guard enforces, every request goes through the Nym mixnet,
-// the key comes only from .env, and transactions go through the same write-ahead journal
-// (state/journal-bsc-testnet.jsonl) so nonces never collide with payouts and nothing is sent twice.
+// the key comes only from .env, and transactions go through the same write-ahead journal as the
+// payouts of that network so nonces never collide with payouts and nothing is sent twice.
 // Re-running is safe: an agent that is registered and up to date sends nothing.
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { createPublicClient, http, encodeFunctionData, formatEther, getAddress } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { bscTestnet } from 'viem/chains';
-import { BSC_TESTNET, ECHO } from '../config.js';
+import { ECHO } from '../config.js';
+import { selectNetwork, SpendCap, NetworkFlagError } from './network.js';
+import { verifyFeed, readBnbUsd } from '../chain/price.js';
 import { currentGuard } from '../guard/guard.js';
 import { startTunnel, mixFetch, stopTunnelAndExit, tunnelInfo } from '../mixnet/tunnel.js';
 import { MIXNET_TIMEOUT_MS } from '../chain/clients.js';
@@ -29,8 +32,12 @@ const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const opt = (name, dflt) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? dflt;
 
-if (flag('mainnet') || flag('confirm-mainnet')) {
-  console.error('the identity is registered on BSC testnet only. Nothing was sent.');
+let sel;
+try {
+  sel = selectNetwork(args);
+} catch (e) {
+  if (!(e instanceof NetworkFlagError)) throw e;
+  console.error(e.message);
   process.exit(2);
 }
 const guard = currentGuard();
@@ -39,26 +46,28 @@ if (!guard || guard.mode !== 'enforce') {
   process.exit(2);
 }
 loadDotEnv();
-if (!/^0x[0-9a-fA-F]{64}$/.test(process.env.PRIVATE_KEY_TESTNET ?? '')) {
-  console.error('PRIVATE_KEY_TESTNET is missing or malformed in .env (run: npm run init-env)');
+if (!/^0x[0-9a-fA-F]{64}$/.test(process.env[sel.keyVar] ?? '')) {
+  console.error(`${sel.keyVar} is missing or malformed in .env (run: npm run init-env${sel.mainnet ? ' -- --mainnet' : ''})`);
   process.exit(2);
 }
 
 const DRY = flag('dry-run');
-const NET = BSC_TESTNET;
+const NET = sel.net;
+const CUR = NET.currency;
 const REG = NET.identityRegistry;
 const REGISTRY = getAddress(REG.address);
 /** Gas bound for the budget check: register() measured at ~109k, a ~2 KB agentURI at ~1.6M. */
 const GAS_BOUND = 2_500_000n;
 
-const policy = validatePolicy(readJson(opt('policy', 'ripyu.policy.json')), NET.feeds.bnbUsd);
+const policy = validatePolicy(readJson(opt('policy', sel.mainnet ? 'ripyu.policy.mainnet.json' : 'ripyu.policy.json')), NET.feeds.bnbUsd, NET.name);
 const profile = validateProfile(readJson(opt('profile', 'ripyu.identity.json')));
-const journal = new Journal(opt('journal', 'state/journal-bsc-testnet.jsonl'));
-const account = privateKeyToAccount(process.env.PRIVATE_KEY_TESTNET);
+const journal = new Journal(opt('journal', sel.journalFile));
+const account = privateKeyToAccount(process.env[sel.keyVar]);
+const MAX_GAS_PRICE_WEI = BigInt(Math.round(policy.maxGasPriceGwei * 1e9));
 const breaker = new CircuitBreaker({ maxConsecutiveFailures: policy.maxConsecutiveRpcFailures, maxPriceMovePct: policy.maxPriceMovePct });
-const OUT = opt('out', DRY ? 'report/identity-dry.json' : 'report/identity.json');
+const OUT = opt('out', `report/identity${sel.mainnet ? '-mainnet' : ''}${DRY ? '-dry' : ''}.json`);
 
-const run = { startedAt: new Date().toISOString(), dryRun: DRY, chainId: NET.chainId, registry: REGISTRY, agentRegistry: agentRegistryId(NET.chainId, REGISTRY), owner: account.address, guard: { mode: guard.mode, profile: guard.profile, ledger: guard.ledger?.file ?? null }, steps: [], agentId: null, txs: [], stoppedBecause: null };
+const run = { startedAt: new Date().toISOString(), dryRun: DRY, network: NET.name, maxSpendUsd: sel.maxSpendUsd, chainId: NET.chainId, registry: REGISTRY, agentRegistry: agentRegistryId(NET.chainId, REGISTRY), owner: account.address, guard: { mode: guard.mode, profile: guard.profile, ledger: guard.ledger?.file ?? null }, steps: [], agentId: null, txs: [], stoppedBecause: null };
 const log = (...m) => console.log(...m);
 const ms = (t0) => Number((performance.now() - t0).toFixed(1));
 const bigSafe = (_, v) => (typeof v === 'bigint' ? v.toString() : v);
@@ -83,6 +92,7 @@ const identityEntries = () => journal.entries().filter((e) => e.journal === 'ide
 const identityTxs = (kind) => [...journal.transactions().values()].filter((t) => t.kind === kind && t.from === account.address && t.chainId === NET.chainId && getAddress(t.to) === REGISTRY);
 
 let rpc;
+let cap = null;
 let exitCode = 0;
 try {
   await step('tunnel.setup', () => startTunnel());
@@ -90,8 +100,8 @@ try {
 
   const fetchFn = breakerFetch(mixFetch, breaker);
   rpc = createRpc({ url: NET.rpc, fetchFn });
-  const client = createPublicClient({ chain: bscTestnet, transport: http(NET.rpc, { fetchFn, timeout: MIXNET_TIMEOUT_MS }) });
-  const sender = new Sender({ rpc, journal, account, chainId: NET.chainId, maxGasPriceWei: BigInt(Math.round(policy.maxGasPriceGwei * 1e9)), explorer: NET.explorer, log: (m) => log(`       ${m}`) });
+  const client = createPublicClient({ chain: sel.chain, transport: http(NET.rpc, { fetchFn, timeout: MIXNET_TIMEOUT_MS }) });
+  const sender = new Sender({ rpc, journal, account, chainId: NET.chainId, maxGasPriceWei: MAX_GAS_PRICE_WEI, explorer: NET.explorer, log: (m) => log(`       ${m}`) });
   const read = (functionName, fnArgs = []) => client.readContract({ address: REGISTRY, abi: IDENTITY_ABI, functionName, args: fnArgs });
 
   await step('rpc.eth_chainId', async () => {
@@ -100,6 +110,13 @@ try {
     return { chainId: id };
   });
   await step('registry.verify', () => verifyRegistry(client, REG, NET.chainId));
+  if (sel.mainnet) {
+    // The spend cap is in USD, so mainnet reads the BNB/USD price first (testnet gas has no price).
+    const FEED = NET.feeds.bnbUsd;
+    await step('feed.verify', () => verifyFeed(client, FEED));
+    const price = await step('feed.latestRoundData', () => readBnbUsd(client, { ...FEED, heartbeatSec: policy.maxPriceAgeSec }));
+    cap = new SpendCap(sel.maxSpendUsd, price.answer, price.decimals);
+  }
 
   // 1. Finish any transaction an earlier run (payout or identity) left unresolved.
   await step('journal.recover', async () => ({ results: await sender.recover() }));
@@ -109,11 +126,14 @@ try {
     throw new Error(run.stoppedBecause);
   }
 
-  const budget = async () => {
+  /** Balance check for one transaction; on mainnet it also reserves its worst-case gas under the spend cap. */
+  const budget = async (what) => {
     const [balance, gasPrice] = await Promise.all([client.getBalance({ address: account.address }), sender.gasPrice()]);
     const need = GAS_BOUND * gasPrice;
-    if (balance < need) throw new Error(`balance ${formatEther(balance)} tBNB < ${formatEther(need)} tBNB gas bound for ${account.address}`);
-    return { balanceBnb: formatEther(balance), gasBoundBnb: formatEther(need), gasPriceGwei: Number(gasPrice) / 1e9 };
+    if (balance < need) throw new Error(`balance ${formatEther(balance)} ${CUR} < ${formatEther(need)} ${CUR} gas bound for ${account.address}`);
+    // Worst case: the gas bound at the policy's maximum gas price, not today's.
+    cap?.reserve(GAS_BOUND * MAX_GAS_PRICE_WEI, what);
+    return { balanceBnb: formatEther(balance), gasBoundBnb: formatEther(need), gasPriceGwei: Number(gasPrice) / 1e9, ...(cap ? { spendCap: cap.summary() } : {}) };
   };
 
   // 2. Which agentId is ours? From the journal, else from a confirmed register() receipt, else register now.
@@ -144,7 +164,7 @@ try {
       log(`       the agentURI would be ${run.agentURIBytes} bytes: ${JSON.stringify(file)}`);
       run.stoppedBecause = 'dry run: not registered; setAgentURI is signed only after register() confirms';
     } else {
-      run.budget = await step('budget.check', budget);
+      run.budget = await step('budget.check', () => budget('register()'));
       const r = await sender.submit({ to: REGISTRY, data }, { kind: 'identity-register', registry: REGISTRY });
       run.txs.push({ kind: 'identity-register', ...r });
       log(`       register() ${r.status} ${r.url ?? r.txHash}`);
@@ -180,7 +200,7 @@ try {
       log(`       agentURI already up to date (${uri.length} bytes)`);
     } else {
       const data = encodeFunctionData({ abi: IDENTITY_ABI, functionName: 'setAgentURI', args: [agentId, uri] });
-      if (!DRY) run.budget = await step('budget.check', budget);
+      if (!DRY) run.budget = await step('budget.check', () => budget('setAgentURI'));
       const r = await sender.submit({ to: REGISTRY, data }, { kind: 'identity-uri', registry: REGISTRY, agentId: agentId.toString() }, { dryRun: DRY });
       run.txs.push({ kind: 'identity-uri', ...r });
       log(`       setAgentURI ${r.status} ${r.url ?? r.txHash}`);
@@ -214,6 +234,7 @@ try {
 // All identity transactions in the journal, with explorer links (every run so far).
 const all = [...journal.transactions().values()].filter((t) => t.from === account.address && t.chainId === NET.chainId && String(t.kind).startsWith('identity-'));
 run.history = all.map((t) => ({ kind: t.kind, status: t.status, txHash: t.txHash, explorerUrl: t.explorerUrl, blockNumber: t.blockNumber ?? null }));
+run.spendCap = cap?.summary() ?? null;
 run.tunnel = tunnelInfo;
 run.decisions = guard.counts;
 run.finishedAt = new Date().toISOString();

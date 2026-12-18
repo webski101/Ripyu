@@ -8,10 +8,54 @@
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
 | 5. Dashboard | **PASSED** 2026-12-18: bypass suite and payout dry run from the dashboard through the real mixnet; 84/84 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
-| 6. Stretch | **In progress.** ERC-8004 identity **PASSED** 2026-12-18: Ripyu is agent **#3318** on BSC testnet (`eip155:97:0x8004A818BFB912233c491871b3d84c89A494BD9e`), registered and described through the mixnet, read back and independently checked on-chain (`report/identity.json`). Docker kill switch and mainnet payout: not started |
+| 6. Stretch | **In progress.** ERC-8004 identity **PASSED** 2026-12-18 on testnet: agent **#3318** (`report/identity.json`). Mainnet: built and tested (100/100), every address verified from official docs and on-chain; awaiting funding and the live run on the developer's machine. Docker kill switch: not started |
 | 7. Docs | not started |
 
 ## Phase 6: Stretch goals
+
+### BSC mainnet (`npm run agent:mainnet`, `npm run identity:mainnet`)
+**Verified before use (rule 1), 2026-12-18. Official source first, then on-chain from the cloud container (direct RPC):**
+
+| What | Value | Official source | On-chain check |
+|---|---|---|---|
+| RPC | `https://bsc-dataseed.bnbchain.org` | docs.bnbchain.org JSON-RPC page, "BSC Mainnet (ChainID 0x38, 56 in decimal)" | `eth_chainId` = 0x38, HTTP 200, no redirect; gas price 0.05 gwei |
+| Chainlink BNB/USD | `0x0567F2323251f0Aab15c8dFb1967E4e8A7D42aeE` | docs.chain.link price-feed addresses, BNB Chain Mainnet, `bnb-usd` | `description()` = "BNB / USD", `decimals()` = 8, `version()` = 6, `aggregator()` = `0xa6E8fEe84f9Bd528aD71917c9DdbB1fd3214f280` (the documented aggregator); price $431.0955164 |
+| WBNB | `0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c` | Chainlink CCIP directory, BSC mainnet, fee token WBNB | `name()` = "Wrapped BNB", `symbol()` = "WBNB", `decimals()` = 18; 3124 bytes with `deposit()`, `transfer()`, `withdraw()` |
+| ERC-8004 IdentityRegistry | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` | github.com/erc-8004/erc-8004-contracts README, "BSC Mainnet" | EIP-1967 proxy (130 bytes), implementation `0x7274e874CA62410a93Bd8bf61c69d8045E399c02` (same as testnet), AgentIdentity / AGENT / 2.0.0, EIP-712 ("ERC8004IdentityRegistry", "1", 56, itself), ERC-721 |
+
+**Where the docs and the chain differ:** Chainlink documents a 27 s heartbeat for the mainnet BNB/USD feed. Sampled
+every 3 s for 2 minutes, the gaps between updates were **34, 33 and 32 s**, and readings up to 33 s old were normal.
+A strict 27 s staleness limit would refuse good prices about a fifth of the time. `config.js` records the documented
+27 s and allows 60 s (`maxAgeSec`: one observed gap plus the mixnet's read delay); the price-move breaker (2 % on
+mainnet) still stops a run on a jump.
+
+**Rules (rule 4):**
+- Testnet unless all three flags are given: `--mainnet --confirm-mainnet --max-spend-usd=<n>`; any one alone, or
+  `--confirm-mainnet`/`--max-spend-usd` without `--mainnet`, exits 2 before any network. The cap must be above 0 and
+  at most $10 (`src/agent/network.js`).
+- Spend cap, worst case: value sent plus every transaction's gas bound at the policy's **maximum** gas price
+  (0.5 gwei, 10x today's), in USD at the Chainlink price. Checked for the whole plan before anything is signed, and
+  reserved again before every transaction (`SpendCap`). Identity: 2.5M gas bound per transaction.
+- Key `PRIVATE_KEY_MAINNET` from `.env` only, a new wallet made by `npm run init-env -- --mainnet` that only ever
+  holds a few cents. Its own journal (`state/journal-bsc-mainnet.jsonl`), ledgers (`ledger/agent-mainnet.jsonl`,
+  `ledger/identity-mainnet.jsonl`) and reports (`report/agent-run-mainnet.json`, `report/payouts-mainnet.json`,
+  `report/identity-mainnet.json`).
+- The mainnet RPC is a declared **mixnet** flow (`bsc-mainnet-rpc`), profile `agent` only.
+- Demo plan (`payees.mainnet.json`, `ripyu.policy.mainnet.json`, written by `init-env -- --mainnet`): two payouts of
+  $0.10, one BNB and one WBNB (wrap, then transfer); daily cap $0.50. The payee keys are kept in `.env`
+  (`PAYEE_KEY_MAINNET_1/2`), so the $0.20 can be recovered.
+
+**Tests: 100/100** (`test/mainnet.test.js`, 9 new): flag rules; spend-cap integer math; policy network match and
+mainnet age limit; both CLIs refuse incomplete flags, a cap over $10 and a missing key before any network; payouts
+against an in-memory chain 56 at the mainnet addresses: a $0.25 cap stops the run before signing (worst case $0.26),
+a $1 cap pays both with `bscscan.com` links and a separate journal; mainnet dry run; identity: a $0.50 cap refuses
+`register()` (worst case $0.54), a $2 cap registers in `eip155:56:0x8004A169…`.
+
+### Mainnet live run (to do on the developer's machine)
+`npm run init-env -- --mainnet`; send about 0.002 BNB (BEP20) to the printed MAINNET agent address; then
+`npm run agent:mainnet:dry -- --confirm-mainnet --max-spend-usd=1`, `npm run agent:mainnet -- --confirm-mainnet --max-spend-usd=1`,
+`npm run identity:mainnet -- --confirm-mainnet --max-spend-usd=2`, `npm run verify-ledger`; commit `ledger/`, `report/`,
+`state/`, `payees.mainnet.json`, `ripyu.policy.mainnet.json`.
 
 ### ERC-8004 agent identity (`npm run identity`, `npm run identity:dry`)
 **Registry, verified before use (rule 1):**

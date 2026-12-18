@@ -16,15 +16,16 @@ const num = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /**
  * @param {unknown} p parsed ripyu.policy.json
- * @param {{ heartbeatSec: number }} feed
+ * @param {{ heartbeatSec: number, maxAgeSec?: number }} feed
+ * @param {string} [network] the network this run is on ('bsc-testnet' or 'bsc-mainnet')
  */
-export function validatePolicy(p, feed) {
+export function validatePolicy(p, feed, network = 'bsc-testnet') {
   const problems = [];
   if (!p || typeof p !== 'object') throw new PolicyError(['policy must be an object']);
-  if (p.network !== 'bsc-testnet') problems.push('network must be "bsc-testnet" (mainnet comes with its own flags in Phase 6)');
+  if (p.network !== network) problems.push(`network must be "${network}" for this run (the policy says "${p.network}")`);
   if (!num(p.dailyCapUsd) || p.dailyCapUsd <= 0) problems.push('dailyCapUsd must be a positive number');
   if (!num(p.maxPriceAgeSec) || p.maxPriceAgeSec <= 0) problems.push('maxPriceAgeSec must be positive');
-  else if (p.maxPriceAgeSec > feed.heartbeatSec) problems.push(`maxPriceAgeSec ${p.maxPriceAgeSec} exceeds the feed heartbeat ${feed.heartbeatSec}`);
+  else if (p.maxPriceAgeSec > (feed.maxAgeSec ?? feed.heartbeatSec)) problems.push(`maxPriceAgeSec ${p.maxPriceAgeSec} exceeds the feed's allowed age ${feed.maxAgeSec ?? feed.heartbeatSec} s`);
   if (!num(p.maxPriceMovePct) || p.maxPriceMovePct <= 0) problems.push('maxPriceMovePct must be positive');
   if (!Number.isInteger(p.maxConsecutiveRpcFailures) || p.maxConsecutiveRpcFailures < 1) problems.push('maxConsecutiveRpcFailures must be a positive integer');
   if (!num(p.maxGasPriceGwei) || p.maxGasPriceGwei <= 0) problems.push('maxGasPriceGwei must be positive');

@@ -18,9 +18,9 @@ test('the committed policy and payees validate', () => {
   assert.equal(planPayouts(payees, p, []).accepted.length, payees.length);
 });
 
-test('policy: rejects mainnet, a staleness limit above the heartbeat, bad allowlist', () => {
+test('policy: rejects a mainnet policy on a testnet run, a staleness limit above the heartbeat, bad allowlist', () => {
   assert.throws(() => validatePolicy({ ...base, network: 'bsc-mainnet' }, feed), /network/);
-  assert.throws(() => validatePolicy({ ...base, maxPriceAgeSec: 7200 }, feed), /heartbeat/);
+  assert.throws(() => validatePolicy({ ...base, maxPriceAgeSec: 7200 }, feed), /allowed age 3600 s/);
   assert.throws(() => validatePolicy({ ...base, allowlist: ['0x123'] }, feed), /not an address/);
   assert.throws(() => validatePolicy({ ...base, allowlist: [] }, feed), PolicyError);
 });

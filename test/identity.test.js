@@ -111,8 +111,8 @@ test('a contract that is not the registry config.js describes is refused before 
   assert.ok(!fs.existsSync(path.join(cwd, 'state/journal-bsc-testnet.jsonl')));
 });
 
-test('mainnet flags are refused', () => {
+test('mainnet without --confirm-mainnet and a cap is refused', () => {
   const r = runIdentity(tmp(), ['--mainnet']);
   assert.equal(r.status, 2);
-  assert.match(r.out, /testnet only/);
+  assert.match(r.out, /mainnet needs --confirm-mainnet and --max-spend-usd/);
 });
