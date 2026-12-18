@@ -1,0 +1,107 @@
+{
+  "startedAt": "2026-12-18T06:20:08.627Z",
+  "dryRun": true,
+  "chainId": 97,
+  "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "agentRegistry": "eip155:97:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "owner": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+  "guard": {
+    "mode": "enforce",
+    "profile": "agent",
+    "ledger": "C:\\Users\\USER\\Ripyu\\ledger\\identity-dry.jsonl"
+  },
+  "steps": [
+    {
+      "setupMs": 24152,
+      "startedAt": "2026-12-18T06:20:08.627Z",
+      "opts": {
+        "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+        "disableCoverTraffic": false,
+        "disablePoissonTraffic": false
+      },
+      "name": "tunnel.setup",
+      "ok": true,
+      "ms": 24152.1
+    },
+    {
+      "exitIp": "185.100.84.202",
+      "name": "mixnet.exit-ip",
+      "ok": true,
+      "ms": 6815.6
+    },
+    {
+      "chainId": 97,
+      "name": "rpc.eth_chainId",
+      "ok": true,
+      "ms": 7628.9
+    },
+    {
+      "address": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "contractName": "AgentIdentity",
+      "symbol": "AGENT",
+      "version": "2.0.0",
+      "eip712": "ERC8004IdentityRegistry v1",
+      "codeBytes": 130,
+      "name": "registry.verify",
+      "ok": true,
+      "ms": 7287.3
+    },
+    {
+      "results": [],
+      "name": "journal.recover",
+      "ok": true,
+      "ms": 3.4
+    },
+    {
+      "predictedAgentId": "3318",
+      "name": "identity.simulate-register",
+      "ok": true,
+      "ms": 1037.8
+    }
+  ],
+  "agentId": null,
+  "txs": [
+    {
+      "kind": "identity-register",
+      "status": "dry-run",
+      "txHash": "0x093e15cb0e5f125833536a317b62281437c8a3486d468335b2361be21ce03269",
+      "nonce": 5,
+      "gas": "130678",
+      "gasPrice": "100000000",
+      "rawBytes": 107
+    }
+  ],
+  "stoppedBecause": "dry run: not registered; setAgentURI is signed only after register() confirms",
+  "file": {
+    "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+    "name": "Ripyu",
+    "description": "BNB Chain payout agent. Every network request goes through the Nym mixnet with cover traffic on; a fail-closed guard blocks any request that tries to skip it; every network decision and every transaction is logged to a SHA-256 hash-chained ledger.",
+    "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzA3MDkwZiIvPjxwYXRoIGQ9Ik0xNiA0LjUgMjYgMTAuMjV2MTEuNUwxNiAyNy41IDYgMjEuNzV2LTExLjVaIiBmaWxsPSJub25lIiBzdHJva2U9IiNmMGI5MGIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMC41IDE5LjUgMTMuOCAxM2w0LjQgNi44IDMuMy02LjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNlZTBiMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=",
+    "services": [],
+    "x402Support": false,
+    "active": true,
+    "registrations": [
+      {
+        "agentId": 3318,
+        "agentRegistry": "eip155:97:0x8004A818BFB912233c491871b3d84c89A494BD9e"
+      }
+    ]
+  },
+  "agentURIBytes": 1429,
+  "history": [],
+  "tunnel": {
+    "setupMs": 24152,
+    "startedAt": "2026-12-18T06:20:08.627Z",
+    "opts": {
+      "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
+      "disableCoverTraffic": false,
+      "disablePoissonTraffic": false
+    }
+  },
+  "decisions": {
+    "MIXNET": 12,
+    "CLEARNET_EXCEPTION": 14,
+    "DENY": 0
+  },
+  "finishedAt": "2026-12-18T06:20:59.170Z"
+}
