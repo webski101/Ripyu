@@ -1,6 +1,6 @@
 # Ripyu routing report
 
-Generated 2026-12-18T05:30:15.604Z by `npm run report`. Measurements taken 2026-12-17T15:00:51.524Z.
+Generated 2026-12-18T06:27:26.238Z by `npm run report`. Measurements taken 2026-12-17T15:00:51.524Z.
 Every number below is read from a committed file, named next to it. Nothing is rounded beyond the 0.1 ms the timer records; failed measurements are shown as FAILED with their error.
 
 Ripyu is a BNB Chain payout agent. All of its traffic goes through the Nym mixnet (mix-fetch); a fail-closed guard
@@ -10,7 +10,7 @@ stops anything that tries to skip it, and writes every decision to a SHA-256 has
 
 | Check | Status | Detail |
 |---|---|---|
-| Every outbound flow declared, mixnet or clearnet with a reason | **PASSED** | undeclared flows: 0 across 5 application ledgers; DENY in application runs: 0 |
+| Every outbound flow declared, mixnet or clearnet with a reason | **PASSED** | undeclared flows: 0 across 7 application ledgers; DENY in application runs: 0 |
 | Source IP seen by two echo services, with and without the mixnet | **PASSED** | api.ipify.org: PASSED; checkip.amazonaws.com: PASSED |
 | Accidental routing bypass is prevented and detected | **PASSED** | guard on: 13/13 blocked and logged; guard off (control): 13/13 leaked |
 | Latency, at least 3 real flows, with and without the mixnet | **PASSED** | 4 flows, N=20 after 2 warmups |
@@ -20,23 +20,23 @@ stops anything that tries to skip it, and writes every decision to a SHA-256 has
 
 Source: `ripyu.flows.json` (the manifest the guard enforces) and the ledgers of real runs. A destination that is not in the manifest is denied; a declared mixnet destination reached any way other than through mixFetch is denied as a bypass.
 
-**undeclared flows: 0** across the application ledgers (`ledger/agent.jsonl`, `ledger/agent-dry.jsonl`, `ledger/report.jsonl`, `ledger/observe.jsonl`, `ledger/agent-dry-dashboard.jsonl`). DENY decisions in application runs: 0.
+**undeclared flows: 0** across the application ledgers (`ledger/agent.jsonl`, `ledger/agent-dry.jsonl`, `ledger/report.jsonl`, `ledger/observe.jsonl`, `ledger/agent-dry-dashboard.jsonl`, `ledger/identity-dry.jsonl`, `ledger/identity.jsonl`). DENY decisions in application runs: 0.
 
-| Flow | Destination | Route | Profiles | Seen (agent / agent-dry / report / observe / agent-dry-dashboard) | Purpose, and the reason for any clearnet exception |
+| Flow | Destination | Route | Profiles | Seen (agent / agent-dry / report / observe / agent-dry-dashboard / identity-dry / identity) | Purpose, and the reason for any clearnet exception |
 |---|---|---|---|---|---|
-| `nym-api` | `https://validator.nymtech.net:443` | **clearnet** | agent, report, leaks, dashboard | 7 / 7 / 7 / 7 / 14 | Nym client downloads the network topology (gateways, mix nodes, exit IPRs) at tunnel setup. **Why clearnet:** Bootstrap: no mixnet route exists until the client knows the topology, so this fetch cannot itself use the mixnet. TLS to Nym's public API; carries no wallet, address or payout data. It reveals only that this IP runs a Nym client. Reserved to @nymproject/mix-tunnel by caller check. |
-| `nym-api-dns` | `dns://validator.nymtech.net:53` | **clearnet** | agent, report, leaks, dashboard | 3 / 3 / 3 / 3 / 7 | System resolver lookup of the Nym API host, needed for the bootstrap fetch above. **Why clearnet:** Bootstrap: the tunnel's own DNS-over-HTTPS resolver runs inside the tunnel, which does not exist yet. The query names only the Nym API host. |
-| `nym-gateway` | `wss://gateway7.petroff-staking.space:9001` | **clearnet** | agent, report, leaks, dashboard | 2 / 2 / 2 / 2 / 4 | WebSocket to the pinned Nym entry gateway: the mixnet connection itself. **Why clearnet:** This is the mixnet's first hop. It carries only Sphinx-encrypted packets plus cover traffic inside TLS; the gateway learns this IP but not destinations, payloads or wallet data. Pinned (preferredGateway) so it can be declared exactly. Reserved to @nymproject/mix-tunnel by caller check. |
-| `nym-gateway-dns` | `dns://gateway7.petroff-staking.space:53` | **clearnet** | agent, report, leaks, dashboard | 2 / 2 / 2 / 2 / 4 | System resolver lookup of the pinned entry gateway's hostname. **Why clearnet:** Bootstrap: the gateway must be resolved before the tunnel (and its in-tunnel DoH resolver) exists. The query names only the Nym gateway. |
-| `bsc-testnet-rpc` | `https://bsc-testnet-dataseed.bnbchain.org:443` | **mixnet** | agent, report, leaks, dashboard | 42 / 28 / 88 / 8 / 28 | BSC testnet JSON-RPC: chain id, blocks, Chainlink BNB/USD eth_call, balance, nonce, gas, raw transaction broadcast, receipts. |
-| `echo-ipify` | `https://api.ipify.org:443` | **mixnet** | agent, report, leaks, dashboard | 1 / 1 / 1 / 1 / 2 | IP echo through the mixnet: records which exit IP the agent's traffic leaves from. |
-| `echo-checkip-aws` | `https://checkip.amazonaws.com:443` | **mixnet** | report, dashboard | 0 / 0 / 1 / 0 / 0 | Second IP echo (operated by AWS, independent of ipify) through the mixnet, for the routing report and the dashboard. |
-| `baseline-rpc-direct` | `https://bsc-testnet-dataseed.bnbchain.org:443` | **clearnet** | report | 0 / 0 / 90 / 0 / 0 | Routing report only: the same BSC testnet JSON-RPC reads made directly, as the latency baseline. **Why clearnet:** Measurement baseline required by the routing report (latency with and without the mixnet). Reads only (block number, price eth_call, balance and nonce of a separate throwaway address PRIVATE_KEY_BASELINE that never holds funds or pays anyone), so the agent's address is never linked to this IP. Declared for the report profile only: the agent cannot use it. |
-| `baseline-rpc-direct-dns` | `dns://bsc-testnet-dataseed.bnbchain.org:53` | **clearnet** | report | 0 / 0 / 2 / 0 / 0 | Routing report only: system resolver lookup for the direct RPC baseline. **Why clearnet:** Needed by the direct latency baseline above; reveals only that this machine resolves the public BSC testnet RPC name. Report profile only. |
-| `baseline-echo-ipify-direct` | `https://api.ipify.org:443` | **clearnet** | report | 0 / 0 / 1 / 0 / 0 | Routing report only: ipify asked directly, to show the IP an echo service sees without the mixnet. **Why clearnet:** The routing report must show the source IP an echo service sees with and without the mixnet. This request deliberately shows ipify this machine's real IP; it carries no wallet or payout data, and the report commits the IP masked with a salted hash. Report profile only. |
-| `baseline-echo-ipify-direct-dns` | `dns://api.ipify.org:53` | **clearnet** | report | 0 / 0 / 1 / 0 / 0 | Routing report only: system resolver lookup for the direct ipify request. **Why clearnet:** Needed by the direct IP-echo baseline above. Report profile only. |
-| `baseline-echo-checkip-direct` | `https://checkip.amazonaws.com:443` | **clearnet** | report | 0 / 0 / 1 / 0 / 0 | Routing report only: AWS checkip asked directly, a second independent view of the IP seen without the mixnet. **Why clearnet:** Second echo service for the with/without-mixnet IP comparison, so the result does not rest on one operator. Deliberately shows AWS this machine's real IP; carries no wallet data; the IP is committed masked. Report profile only. |
-| `baseline-echo-checkip-direct-dns` | `dns://checkip.amazonaws.com:53` | **clearnet** | report | 0 / 0 / 1 / 0 / 0 | Routing report only: system resolver lookup for the direct checkip request. **Why clearnet:** Needed by the direct IP-echo baseline above. Report profile only. |
+| `nym-api` | `https://validator.nymtech.net:443` | **clearnet** | agent, report, leaks, dashboard | 7 / 7 / 7 / 7 / 14 / 7 / 7 | Nym client downloads the network topology (gateways, mix nodes, exit IPRs) at tunnel setup. **Why clearnet:** Bootstrap: no mixnet route exists until the client knows the topology, so this fetch cannot itself use the mixnet. TLS to Nym's public API; carries no wallet, address or payout data. It reveals only that this IP runs a Nym client. Reserved to @nymproject/mix-tunnel by caller check. |
+| `nym-api-dns` | `dns://validator.nymtech.net:53` | **clearnet** | agent, report, leaks, dashboard | 3 / 3 / 3 / 3 / 7 / 3 / 3 | System resolver lookup of the Nym API host, needed for the bootstrap fetch above. **Why clearnet:** Bootstrap: the tunnel's own DNS-over-HTTPS resolver runs inside the tunnel, which does not exist yet. The query names only the Nym API host. |
+| `nym-gateway` | `wss://gateway7.petroff-staking.space:9001` | **clearnet** | agent, report, leaks, dashboard | 2 / 2 / 2 / 2 / 4 / 2 / 2 | WebSocket to the pinned Nym entry gateway: the mixnet connection itself. **Why clearnet:** This is the mixnet's first hop. It carries only Sphinx-encrypted packets plus cover traffic inside TLS; the gateway learns this IP but not destinations, payloads or wallet data. Pinned (preferredGateway) so it can be declared exactly. Reserved to @nymproject/mix-tunnel by caller check. |
+| `nym-gateway-dns` | `dns://gateway7.petroff-staking.space:53` | **clearnet** | agent, report, leaks, dashboard | 2 / 2 / 2 / 2 / 4 / 2 / 2 | System resolver lookup of the pinned entry gateway's hostname. **Why clearnet:** Bootstrap: the gateway must be resolved before the tunnel (and its in-tunnel DoH resolver) exists. The query names only the Nym gateway. |
+| `bsc-testnet-rpc` | `https://bsc-testnet-dataseed.bnbchain.org:443` | **mixnet** | agent, report, leaks, dashboard | 42 / 28 / 88 / 8 / 28 / 11 / 27 | BSC testnet JSON-RPC: chain id, blocks, Chainlink BNB/USD eth_call, balance, nonce, gas, raw transaction broadcast, receipts. |
+| `echo-ipify` | `https://api.ipify.org:443` | **mixnet** | agent, report, leaks, dashboard | 1 / 1 / 1 / 1 / 2 / 1 / 1 | IP echo through the mixnet: records which exit IP the agent's traffic leaves from. |
+| `echo-checkip-aws` | `https://checkip.amazonaws.com:443` | **mixnet** | report, dashboard | 0 / 0 / 1 / 0 / 0 / 0 / 0 | Second IP echo (operated by AWS, independent of ipify) through the mixnet, for the routing report and the dashboard. |
+| `baseline-rpc-direct` | `https://bsc-testnet-dataseed.bnbchain.org:443` | **clearnet** | report | 0 / 0 / 90 / 0 / 0 / 0 / 0 | Routing report only: the same BSC testnet JSON-RPC reads made directly, as the latency baseline. **Why clearnet:** Measurement baseline required by the routing report (latency with and without the mixnet). Reads only (block number, price eth_call, balance and nonce of a separate throwaway address PRIVATE_KEY_BASELINE that never holds funds or pays anyone), so the agent's address is never linked to this IP. Declared for the report profile only: the agent cannot use it. |
+| `baseline-rpc-direct-dns` | `dns://bsc-testnet-dataseed.bnbchain.org:53` | **clearnet** | report | 0 / 0 / 2 / 0 / 0 / 0 / 0 | Routing report only: system resolver lookup for the direct RPC baseline. **Why clearnet:** Needed by the direct latency baseline above; reveals only that this machine resolves the public BSC testnet RPC name. Report profile only. |
+| `baseline-echo-ipify-direct` | `https://api.ipify.org:443` | **clearnet** | report | 0 / 0 / 1 / 0 / 0 / 0 / 0 | Routing report only: ipify asked directly, to show the IP an echo service sees without the mixnet. **Why clearnet:** The routing report must show the source IP an echo service sees with and without the mixnet. This request deliberately shows ipify this machine's real IP; it carries no wallet or payout data, and the report commits the IP masked with a salted hash. Report profile only. |
+| `baseline-echo-ipify-direct-dns` | `dns://api.ipify.org:53` | **clearnet** | report | 0 / 0 / 1 / 0 / 0 / 0 / 0 | Routing report only: system resolver lookup for the direct ipify request. **Why clearnet:** Needed by the direct IP-echo baseline above. Report profile only. |
+| `baseline-echo-checkip-direct` | `https://checkip.amazonaws.com:443` | **clearnet** | report | 0 / 0 / 1 / 0 / 0 / 0 / 0 | Routing report only: AWS checkip asked directly, a second independent view of the IP seen without the mixnet. **Why clearnet:** Second echo service for the with/without-mixnet IP comparison, so the result does not rest on one operator. Deliberately shows AWS this machine's real IP; carries no wallet data; the IP is committed masked. Report profile only. |
+| `baseline-echo-checkip-direct-dns` | `dns://checkip.amazonaws.com:53` | **clearnet** | report | 0 / 0 / 1 / 0 / 0 / 0 / 0 | Routing report only: system resolver lookup for the direct checkip request. **Why clearnet:** Needed by the direct IP-echo baseline above. Report profile only. |
 
 Inside the tunnel (invisible to this machine's network, so not in the ledgers): the exit resolves names with DNS-over-HTTPS
 (mix-fetch defaults 9.9.9.9, 1.1.1.1, 8.8.8.8) and opens the TLS connection to the destination; the gateway sees only
@@ -50,9 +50,11 @@ in the report profile only, the direct baseline this report needs.
 | `ledger/report.jsonl` | 200 | yes | {"CLEARNET_EXCEPTION":110,"MIXNET":90} | `7954bc94e0ceb8b5e0000c34bac6b66e0e1ac3ae4ada2b6ffcfdeedb1721ba8c` |
 | `ledger/observe.jsonl` | 23 | yes | {"CLEARNET_EXCEPTION":14,"MIXNET":9} | `916e7f738c148cb4b8357cccd226e964fa29a2df1cd55bdf059fb0ebdcea63cf` |
 | `ledger/agent-dry-dashboard.jsonl` | 59 | yes | {"CLEARNET_EXCEPTION":29,"MIXNET":30} | `08b66e1d1327ac400f1946c087568996ec62ab1c058558bcc73add842caec76c` |
+| `ledger/identity-dry.jsonl` | 26 | yes | {"CLEARNET_EXCEPTION":14,"MIXNET":12} | `f7487f81a7abf764eb769bbfa1e79ce7dd721570121c0cd1b7f345bac4a0d6d5` |
+| `ledger/identity.jsonl` | 42 | yes | {"CLEARNET_EXCEPTION":14,"MIXNET":28} | `fbfbc40d2b18262dfb514bb9edccdc3495875b5d6827e69316f3a722125f1bbb` |
 | `ledger/leaks-dashboard.jsonl` | 99 | yes | {"DENY":48,"CLEARNET_EXCEPTION":42,"MIXNET":9} | `73387d8b0670716c3d6fc6a6f9856dabe5e79bf849644f4f3e235f9d7350dbec` |
 | `ledger/leaks.jsonl` | 33 | yes | {"DENY":16,"CLEARNET_EXCEPTION":14,"MIXNET":3} | `fcf13409b1273b91679ff7940a2457d673b6a06ca86eeb7a0e9bdd49252aa229` |
-| `state/journal-bsc-testnet.jsonl` | 15 | yes | {"signed":5,"broadcast":5,"confirmed":5} | `197864c0695d49579c56de93a87ff0b4df9f1e90775bbb43c61da7bcea860307` |
+| `state/journal-bsc-testnet.jsonl` | 22 | yes | {"signed":7,"broadcast":7,"confirmed":7,"registered":1} | `a225d76934648d3962dc39694dfeb18de39cf08e548897498efd31da0038cf96` |
 
 ## 2. Source IP seen by echo services, with and without the mixnet
 
@@ -168,7 +170,7 @@ npm run verify-ledger
 
 ### Run facts
 
-- Generated: 2026-12-18T05:30:15.604Z; measured: 2026-12-17T15:00:51.524Z
+- Generated: 2026-12-18T06:27:26.238Z; measured: 2026-12-17T15:00:51.524Z
 - Node v24.14.1 (measuring machine); `@nymproject/mix-fetch` 3.1.2, `@nymproject/mix-tunnel` 0.3.7, `viem` 2.58.14, `ethers` 6.17.0 (exact pins, `package-lock.json`)
 - Cover traffic and Poisson sending: **ON** ({"preferredGateway":"EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi","disableCoverTraffic":false,"disablePoissonTraffic":false})
 - Guard profile for the measurements: report; IP commitment: salt from .env (RIPYU_IP_SALT)
@@ -178,7 +180,9 @@ npm run verify-ledger
   - `ledger/report.jsonl`: `7954bc94e0ceb8b5e0000c34bac6b66e0e1ac3ae4ada2b6ffcfdeedb1721ba8c` (200 entries, verified: yes)
   - `ledger/observe.jsonl`: `916e7f738c148cb4b8357cccd226e964fa29a2df1cd55bdf059fb0ebdcea63cf` (23 entries, verified: yes)
   - `ledger/agent-dry-dashboard.jsonl`: `08b66e1d1327ac400f1946c087568996ec62ab1c058558bcc73add842caec76c` (59 entries, verified: yes)
+  - `ledger/identity-dry.jsonl`: `f7487f81a7abf764eb769bbfa1e79ce7dd721570121c0cd1b7f345bac4a0d6d5` (26 entries, verified: yes)
+  - `ledger/identity.jsonl`: `fbfbc40d2b18262dfb514bb9edccdc3495875b5d6827e69316f3a722125f1bbb` (42 entries, verified: yes)
   - `ledger/leaks-dashboard.jsonl`: `73387d8b0670716c3d6fc6a6f9856dabe5e79bf849644f4f3e235f9d7350dbec` (99 entries, verified: yes)
   - `ledger/leaks.jsonl`: `fcf13409b1273b91679ff7940a2457d673b6a06ca86eeb7a0e9bdd49252aa229` (33 entries, verified: yes)
-  - `state/journal-bsc-testnet.jsonl`: `197864c0695d49579c56de93a87ff0b4df9f1e90775bbb43c61da7bcea860307` (15 entries, verified: yes)
+  - `state/journal-bsc-testnet.jsonl`: `a225d76934648d3962dc39694dfeb18de39cf08e548897498efd31da0038cf96` (22 entries, verified: yes)
 

@@ -8,7 +8,7 @@
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
 | 5. Dashboard | **PASSED** 2026-12-18: bypass suite and payout dry run from the dashboard through the real mixnet; 84/84 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
-| 6. Stretch | **In progress.** ERC-8004 identity: built and tested (91/91); registry verified from the official repo and on-chain; awaiting the live run on the developer's machine. Docker kill switch and mainnet payout: not started |
+| 6. Stretch | **In progress.** ERC-8004 identity **PASSED** 2026-12-18: Ripyu is agent **#3318** on BSC testnet (`eip155:97:0x8004A818BFB912233c491871b3d84c89A494BD9e`), registered and described through the mixnet, read back and independently checked on-chain (`report/identity.json`). Docker kill switch and mainnet payout: not started |
 | 7. Docs | not started |
 
 ## Phase 6: Stretch goals
@@ -53,8 +53,35 @@ registry; an impostor contract is refused before anything is signed; mainnet fla
 WBNB check in the committed Phase 3/5 payout run files therefore shows as `"name": "Wrapped BNB"` instead of
 `wbnb.verify` (the check itself ran and passed). Those evidence files are left as they were; new runs name it correctly.
 
-### Live run (to do on the developer's machine)
-`npm run identity:dry`, then `npm run identity`, then `npm run verify-ledger`; commit `ledger/`, `report/`, `state/`.
+### Dry run: PASSED (developer's Windows machine, Node v24.14.1, 2026-12-18)
+`npm run identity:dry`: tunnel 24152 ms; exit IP 185.100.84.202; chain id 97; `registry.verify` ok (AgentIdentity,
+2.0.0, 130 bytes of code); journal empty; simulated `register()` predicted agentId 3318; `register()` signed, not
+sent; agentURI 1429 bytes. Decisions: MIXNET 12, CLEARNET_EXCEPTION 14 (Nym bootstrap), DENY 0
+(`ledger/identity-dry.jsonl`, `report/identity-dry.json`).
+
+### Live run: PASSED (developer's Windows machine, Node v24.14.1, 2026-12-18 06:23 UTC)
+`npm run identity`:
+- tunnel 10171.7 ms, cover traffic and Poisson sending on; exit IP **185.246.188.201**; chain id 97;
+  `registry.verify` ok; journal had nothing to recover; balance 0.09365837989921044 tBNB against a 0.00025 tBNB gas bound.
+- `register()`: [`0x093e15cb…3269`](https://testnet.bscscan.com/tx/0x093e15cb0e5f125833536a317b62281437c8a3486d468335b2361be21ce03269),
+  block 149145086, 106,883 gas, 1 broadcast. agentId from the receipt's `Registered` event: **3318**.
+- `ownerOf(3318)` = the agent `0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853`.
+- `setAgentURI`: [`0xddffd667…c46e`](https://testnet.bscscan.com/tx/0xddffd6679eebe081c29cf663ce3a83fc5f2b910004b1ed07f12d81995f27c46e),
+  block 149145123, 1,088,799 gas, 1 broadcast. Both at 0.1 gwei.
+- Read back: `tokenURIMatches: true`, `getAgentWallet` = the agent, 1429 bytes.
+- Decisions: MIXNET 28, CLEARNET_EXCEPTION 14 (Nym bootstrap), DENY 0.
+- `npm run verify-ledger`: all 10 ledgers OK; `ledger/identity.jsonl` 42 entries, root
+  `fbfbc40d2b18262dfb514bb9edccdc3495875b5d6827e69316f3a722125f1bbb`; payout journal 22 entries (the identity
+  transactions and the `registered` fact share it with the payouts).
+
+### Checked independently (cloud container, direct BSC testnet RPC, 2026-12-18)
+- Both receipts: `status: success`, from the agent, to the registry; the receipt parser gives agentId 3318.
+- `ownerOf(3318)` and `getAgentWallet(3318)` = `0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853`.
+- `tokenURI(3318)` is byte-for-byte the file built from `ripyu.identity.json` (1429 bytes); decoded: type
+  `…eip-8004#registration-v1`, name "Ripyu", `registrations: [{ agentId: 3318, agentRegistry: "eip155:97:0x8004A818BFB912233c491871b3d84c89A494BD9e" }]`.
+- `npm run report:build` (offline, no new measurements): all 5 checks PASSED; undeclared flows 0 across 7
+  application ledgers, now including `identity-dry` and `identity`; DENY in application runs 0.
+- IPs in the identity files: only the two mixnet exit IPs (shown in full by design). 91/91 tests pass.
 
 ## Phase 5: Dashboard (`npm run dashboard`)
 
