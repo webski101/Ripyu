@@ -7,7 +7,7 @@
 | 2. Enforce, discipline, bypass suite | **PASSED** 2026-12-17: 13/13 blocked and logged; guard off: 13/13 leak (`report/leaks.json`, `report/leaks-control.json`) |
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
-| 5. Dashboard | **BUILT and redesigned, awaiting the check on the developer's machine**: 83/83 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
+| 5. Dashboard | **BUILT and redesigned, awaiting a passing dashboard dry run on the developer's machine**: 84/84 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
 | 6–7 | not started |
 
 ## Phase 5: Dashboard (`npm run dashboard`)
@@ -70,7 +70,7 @@ test: argv off, env off and an argv profile switch all stay `enforce`/`agent`, a
   in the live feed. The files from this container run were deleted (no tunnel here, so they are not evidence).
 - curl checks: wrong Host gives 421, no token 403, foreign Origin 403.
 
-### Tests: 83/83 (`test/children.test.js`, `test/dashboard.test.js`)
+### Tests: 84/84 (`test/children.test.js`, `test/dashboard.test.js`, exit-IP retry in `test/agent-run.test.js`)
 - The guarded-child rule: allowed and denied cases.
 - End to end in the dashboard profile: curl and `node -e` denied; a guarded child's own guard blocks its
   undeclared fetch and logs it as `agent`/`enforce`.
@@ -91,7 +91,15 @@ test: argv off, env off and an argv profile switch all stay `enforce`/`agent`, a
 - Network tab (screenshot): the page's own requests are the 9 to `http://127.0.0.1:8787` (page, app.css,
   app.js, two fonts, state, flows, report, stream). The other entries (`inpage.js`, `pageProvider.js`,
   `injected.js`, ...) are scripts injected by the browser's wallet extensions, not requests made by the page.
-- Still to do: a payout dry run from the dashboard (there is still no `ledger/agent-dry-dashboard.jsonl`).
+- Third bypass-suite run from the dashboard (15:51 UTC): 13/13, exit 198.50.144.35; ledger 99 entries, verifies.
+- **Payout dry run from the dashboard, 2026-12-18 05:23 UTC: FAILED.** The right task started, the tunnel came up
+  (11981.7 ms, cover traffic and Poisson on), then the mixnet exit-IP echo failed inside the tunnel with
+  `Error: operation timed out` (an auto-discovered exit, 1 of 642 candidates). The agent stopped there, as designed:
+  nothing was planned, signed or sent (decisions: MIXNET 1, CLEARNET_EXCEPTION 15, DENY 0). Exit code 1.
+- Change after that run: the exit-IP echo (a read-only GET) is retried once in the same tunnel. A first failure
+  is printed as `[retry]` and kept in the run file (`attempts`, `failures`), not hidden; two failures still stop the
+  run before anything is signed. Test added.
+- Still to do: a passing payout dry run from the dashboard.
 - Layout fix after the developer's screenshot: the live feed scrolled sideways on narrow screens; long hosts
   and reasons now wrap (page overflow 0 from 320 px to 1440 px).
 

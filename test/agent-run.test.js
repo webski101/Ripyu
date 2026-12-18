@@ -61,6 +61,23 @@ test('dry run signs but journals and sends nothing', () => {
   assert.ok(run.payouts.flatMap((p) => p.txs).every((t) => t.status === 'dry-run'));
 });
 
+test('exit-IP echo: one timeout is retried and recorded; two stop the run before anything is signed', () => {
+  const once = tmp();
+  const r = runAgent(once, ['--dry-run'], { RIPYU_FAKE_SCENARIO: 'echo-timeout-once' });
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /\[retry\] mixnet\.exit-ip: attempt 1 failed/);
+  const step = JSON.parse(fs.readFileSync(path.join(once, 'report/agent-run-dry.json'), 'utf8')).steps.find((s) => s.name === 'mixnet.exit-ip');
+  assert.deepEqual([step.ok, step.exitIp, step.attempts, step.failures], [true, '203.0.113.7', 2, ['Error: operation timed out']]);
+
+  const twice = tmp();
+  const f = runAgent(twice, ['--dry-run'], { RIPYU_FAKE_SCENARIO: 'echo-timeout' });
+  assert.notEqual(f.status, 0, f.out);
+  assert.match(f.out, /\[FAIL\] mixnet\.exit-ip: Error: operation timed out/);
+  const run = JSON.parse(fs.readFileSync(path.join(twice, 'report/agent-run-dry.json'), 'utf8'));
+  assert.equal(run.steps.find((s) => s.name === 'mixnet.exit-ip').status, 'FAILED');
+  assert.equal((run.payouts ?? []).length, 0, 'nothing planned or signed');
+});
+
 test('insufficient balance: refused before anything is signed', () => {
   const cwd = tmp();
   const r = runAgent(cwd, [], { RIPYU_FAKE_SCENARIO: 'poor' });

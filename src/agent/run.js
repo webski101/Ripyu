@@ -85,9 +85,20 @@ let exitCode = 0;
 try {
   await step('tunnel.setup', () => startTunnel());
   await step('mixnet.exit-ip', async () => {
-    const res = await mixFetch(ECHO.ipify, { signal: AbortSignal.timeout(90_000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return { exitIp: (await res.json()).ip }; // the mixnet exit's IP: shown in full, it is not ours
+    // A read-only echo, so one retry is safe. A first failure is kept in the result, not hidden.
+    const failures = [];
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const res = await mixFetch(ECHO.ipify, { signal: AbortSignal.timeout(90_000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const exitIp = (await res.json()).ip; // the mixnet exit's IP: shown in full, it is not ours
+        return failures.length ? { exitIp, attempts: attempt, failures } : { exitIp };
+      } catch (e) {
+        failures.push(`${e.name}: ${e.message}`);
+        if (attempt >= 2) throw e;
+        log(`[retry] mixnet.exit-ip: attempt ${attempt} failed (${e.name}: ${e.message}); trying once more`);
+      }
+    }
   });
 
   const fetchFn = breakerFetch(mixFetch, breaker);

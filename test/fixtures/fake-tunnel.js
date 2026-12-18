@@ -8,6 +8,7 @@ const TOKEN_ABI = parseAbi(['function name() view returns (string)', 'function s
 const scenario = process.env.RIPYU_FAKE_SCENARIO ?? 'ok';
 const chain = new FakeChain();
 let reads = 0;
+let echoCalls = 0;
 const base = chain.handle.bind(chain);
 chain.handle = (method, params) => {
   if (method === 'eth_getBalance') return scenario === 'poor' ? '0x0' : `0x${(10n ** 18n).toString(16)}`;
@@ -42,7 +43,12 @@ export async function startTunnel() {
 }
 export async function mixFetch(input, init = {}) {
   const url = String(input instanceof Request ? input.url : input);
-  if (url.startsWith('https://api.ipify.org')) return new Response(JSON.stringify({ ip: '203.0.113.7' }));
+  if (url.startsWith('https://api.ipify.org')) {
+    echoCalls += 1;
+    if (scenario === 'echo-timeout-once' && echoCalls === 1) throw new Error('operation timed out');
+    if (scenario === 'echo-timeout') throw new Error('operation timed out');
+    return new Response(JSON.stringify({ ip: '203.0.113.7' }));
+  }
   if (url.startsWith('https://checkip.amazonaws.com')) return new Response('203.0.113.7\n');
   if (url.startsWith(BSC_TESTNET.rpc)) return rpcFetch(url, init);
   throw new Error(`fake tunnel: no route for ${url}`);
