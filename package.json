@@ -25,6 +25,7 @@
     "report": "npm run report:measure && npm run report:build",
     "report:measure": "node --import ./src/guard/register.js scripts/report-measure.js --ripyu-guard=enforce --ripyu-profile=report --ripyu-ledger=ledger/report.jsonl",
     "report:build": "node scripts/report-build.js",
+    "site:build": "node scripts/site-build.js",
     "dashboard": "node --import ./src/guard/register.js src/dashboard/server.js --ripyu-guard=enforce --ripyu-profile=dashboard --ripyu-ledger=ledger/dashboard.jsonl",
     "observed-flows": "node scripts/observed-flows.js",
     "verify-ledger": "node scripts/verify-ledger.js",

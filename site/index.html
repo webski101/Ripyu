@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Ripyu: a BNB Chain payout agent whose every request goes through the Nym mixnet, with a fail-closed guard and a hash-chained ledger. Live on BSC mainnet.">
+<title>Ripyu · private payouts on BNB Chain over the Nym mixnet</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="mark" viewBox="0 0 32 32">
+    <path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M9.5 19.5 13.5 12l5 8 4-7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="9.5" cy="19.5" r="1.9" fill="currentColor"/>
+    <circle cx="22.5" cy="12.5" r="1.9" fill="currentColor"/>
+  </symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav-in">
+    <a class="logo" href="#top" aria-label="Ripyu, back to top"><svg class="logo-mark" aria-hidden="true"><use href="#mark"/></svg><span>Ripyu</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#mainnet">Mainnet</a>
+      <a href="#how">How it works</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#start">Get started</a>
+    </nav>
+    <div class="nav-status">
+      <a class="chip-s net" href="https://github.com/webski101/Ripyu" rel="noreferrer"><span class="dot"></span>GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eb-dot"></span>Live on BSC mainnet · ERC-8004 agent #425261</p>
+      <h1>Private payouts on BNB Chain, <span class="hl">routed through the Nym mixnet.</span></h1>
+      <p class="lede">Ripyu is a payout agent that never shows its network identity. Every RPC call goes through the Nym mixnet with cover traffic on. A fail-closed guard blocks any request that tries to skip it, and every decision is written to a hash-chained ledger anyone can verify.</p>
+      <div class="cta">
+        <a class="btn btn-gold" href="#mainnet">See it on mainnet</a>
+        <a class="btn btn-ghost" href="https://github.com/webski101/Ripyu/blob/HEAD/docs/ROUTING_REPORT.md" rel="noreferrer">Read the routing report</a>
+      </div>
+      <p class="hero-note ok">This page is static: no scripts, no trackers, nothing loaded from anywhere else.</p>
+    </div>
+    <figure class="hero-fig">
+      <div class="route-card">
+        <div class="route-head"><span class="rh-title">Route of one payout request</span><span class="rh-tag">Sphinx packets · 5 hops</span></div>
+        <svg id="route" class="route" viewBox="0 0 640 400" role="img" aria-labelledby="route-t route-d">
+          <title id="route-t">How a Ripyu request travels</title>
+          <desc id="route-d">From the Ripyu agent to a Nym entry gateway, through three layers of mix nodes, out of an exit gateway, to a BNB Smart Chain RPC (mainnet or testnet). A direct route from the agent to the internet is drawn crossed out: the guard blocks it.</desc>
+          <defs>
+            <radialGradient id="g-glow">
+              <stop offset="0" stop-color="#3ee0b0" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#3ee0b0" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="g-glow-gold">
+              <stop offset="0" stop-color="#f0b90b" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#f0b90b" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="g-route" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#f0b90b"/>
+              <stop offset=".25" stop-color="#3ee0b0"/>
+              <stop offset=".85" stop-color="#3ee0b0"/>
+              <stop offset="1" stop-color="#f0b90b"/>
+            </linearGradient>
+            <path id="r1" d="M76 190 L150 190 L245 110 L335 270 L425 190 L515 190 L568 190"/>
+            <path id="r2" d="M76 190 L150 190 L245 270 L335 110 L425 270 L515 190 L568 190"/>
+            <path id="c1" d="M245 190 L335 190 L425 110 L515 190"/>
+            <path id="c2" d="M150 190 L245 190 L335 110 L425 190"/>
+            <path id="c3" d="M245 270 L335 190 L425 270 L515 190"/>
+            <path id="c4" d="M150 190 L245 110 L335 190 L425 110"/>
+            <path id="rb" d="M48 218 C48 330 120 370 168 370"/>
+          </defs>
+
+          <!-- layer labels -->
+          <g class="lbl">
+            <text x="150" y="58">Entry</text>
+            <text x="245" y="58">Mix 1</text>
+            <text x="335" y="58">Mix 2</text>
+            <text x="425" y="58">Mix 3</text>
+            <text x="515" y="58">Exit</text>
+          </g>
+          <g class="lane">
+            <rect x="225" y="80" width="40" height="220" rx="20"/>
+            <rect x="315" y="80" width="40" height="220" rx="20"/>
+            <rect x="405" y="80" width="40" height="220" rx="20"/>
+          </g>
+
+          <!-- mesh -->
+          <g class="mesh">
+            <path d="M150 190 L245 110 M150 190 L245 190 M150 190 L245 270"/>
+            <path d="M245 110 L335 110 M245 110 L335 190 M245 110 L335 270 M245 190 L335 110 M245 190 L335 190 M245 190 L335 270 M245 270 L335 110 M245 270 L335 190 M245 270 L335 270"/>
+            <path d="M335 110 L425 110 M335 110 L425 190 M335 110 L425 270 M335 190 L425 110 M335 190 L425 190 M335 190 L425 270 M335 270 L425 110 M335 270 L425 190 M335 270 L425 270"/>
+            <path d="M425 110 L515 190 M425 190 L515 190 M425 270 L515 190"/>
+          </g>
+          <use href="#r1" class="route-line"/>
+          <use href="#r2" class="route-line faint"/>
+
+          <!-- blocked direct route -->
+          <use href="#rb" class="blocked-line"/>
+          <g class="blocked-x" transform="translate(88 336)">
+            <circle r="12"/>
+            <path d="M-4.5 -4.5 4.5 4.5 M4.5 -4.5 -4.5 4.5"/>
+          </g>
+          <g class="blocked-box">
+            <rect x="168" y="352" width="190" height="36" rx="10"/>
+            <text x="263" y="375">Direct to the internet · blocked</text>
+          </g>
+
+          <!-- nodes -->
+          <g class="node gw"><circle cx="150" cy="190" r="17"/></g>
+          <g class="node mix">
+            <circle cx="245" cy="110" r="12"/><circle cx="245" cy="190" r="12"/><circle cx="245" cy="270" r="12"/>
+            <circle cx="335" cy="110" r="12"/><circle cx="335" cy="190" r="12"/><circle cx="335" cy="270" r="12"/>
+            <circle cx="425" cy="110" r="12"/><circle cx="425" cy="190" r="12"/><circle cx="425" cy="270" r="12"/>
+          </g>
+          <g class="node mix on"><circle cx="245" cy="110" r="12"/><circle cx="335" cy="270" r="12"/><circle cx="425" cy="190" r="12"/></g>
+          <g class="node gw"><circle cx="515" cy="190" r="17"/></g>
+
+          <g class="ep agent">
+            <rect x="20" y="162" width="56" height="56" rx="14"/>
+            <use href="#mark" x="32" y="174" width="32" height="32"/>
+            <text x="48" y="148">Ripyu agent</text>
+          </g>
+          <g class="ep bsc">
+            <rect x="568" y="162" width="56" height="56" rx="14"/>
+            <text class="bsc-t" x="596" y="195">BSC</text>
+            <text x="596" y="148">BSC RPC</text>
+          </g>
+
+          <!-- packets -->
+          <g class="pkt cover"><circle r="3"/><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#c1"/></animateMotion></g>
+          <g class="pkt cover"><circle r="3"/><animateMotion dur="3.1s" begin="-1.2s" repeatCount="indefinite"><mpath href="#c2"/></animateMotion></g>
+          <g class="pkt cover"><circle r="3"/><animateMotion dur="2.9s" begin="-0.4s" repeatCount="indefinite"><mpath href="#c3"/></animateMotion></g>
+          <g class="pkt cover"><circle r="3"/><animateMotion dur="3.4s" begin="-2s" repeatCount="indefinite"><mpath href="#c4"/></animateMotion></g>
+          <g class="pkt real"><circle class="halo" r="12"/><circle r="4.5"/><animateMotion dur="4.2s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></g>
+          <g class="pkt real"><circle class="halo" r="12"/><circle r="4.5"/><animateMotion dur="4.2s" begin="-2.1s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></g>
+          <g class="pkt bad"><circle r="4"/><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;0.5;0.5" keyTimes="0;0.6;1" calcMode="linear"><mpath href="#rb"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.6;0.75;1" dur="3s" repeatCount="indefinite"/></g>
+        </svg>
+        <ul class="route-key">
+          <li><span class="k k-real"></span>Ripyu's request</li>
+          <li><span class="k k-cover"></span>Cover traffic</li>
+          <li><span class="k k-bad"></span>Direct route, blocked by the guard</li>
+        </ul>
+      </div>
+    </figure>
+  </section>
+
+  <section class="kpis" aria-label="Key results">
+    <div class="kpi"><div class="kv good">13<span class="of">/13</span></div><div class="kl">bypass attempts blocked</div><div class="ks">guard off: 13/13 leak</div></div>
+    <div class="kpi"><div class="kv good">0</div><div class="kl">undeclared network flows</div><div class="ks">across 10 application ledgers</div></div>
+    <div class="kpi"><div class="kv gold">2</div><div class="kl">payouts on BSC mainnet</div><div class="ks">+ 4 on testnet</div></div>
+    <div class="kpi"><div class="kv gold">#425261</div><div class="kl">ERC-8004 agent, mainnet</div><div class="ks">#3318 on testnet</div></div>
+    <div class="kpi"><div class="kv good">ON</div><div class="kl">cover traffic</div><div class="ks">and Poisson sending</div></div>
+  </section>
+
+  <section class="sec" id="mainnet">
+    <div class="sec-head">
+      <p class="kicker">On BSC mainnet</p>
+      <h2>Real payouts, real chain, every request through the mixnet.</h2>
+      <p class="sec-sub">The agent read the Chainlink BNB/USD price, checked a spend cap, signed locally and broadcast through the mixnet. The RPC node saw a Nym exit (<span class="mono">132.243.172.123</span>), never the payer's address. Each link below opens the transaction on BscScan.</p>
+    </div>
+    <div class="card table-wrap">
+      <table class="stack">
+        <thead><tr><th>Payout</th><th>To</th><th class="num">Block</th><th>Status</th><th>Transaction</th></tr></thead>
+        <tbody>
+<tr><td data-label="Payout"><span><span class="tk">BNB</span> $0.10</span></td><td data-label="To" class="mono">0xAd12…383A</td><td data-label="Block" class="num mono">140,033,919</td><td data-label="Status"><span class="st-confirmed">confirmed</span></td><td data-label="Transaction"><a class="mono" href="https://bscscan.com/tx/0x9ee1fb530c90ff990a16e210e1b8197253b7d348771350c93be5ccdf9150d0ee" rel="noreferrer">0x9ee1fb53…d0ee</a></td></tr>
+<tr><td data-label="Payout"><span><span class="tk">WBNB</span> $0.10</span></td><td data-label="To" class="mono">0xeeC1…9d45</td><td data-label="Block" class="num mono">140,033,958</td><td data-label="Status"><span class="st-confirmed">confirmed</span></td><td data-label="Transaction"><a class="mono" href="https://bscscan.com/tx/0xa2903fe6b8713a601a7494477cfcade28b4d95f1621a1fd19af4e140c170da33" rel="noreferrer">0xa2903fe6…da33</a></td></tr>
+<tr><td data-label="Payout">wrap BNB → WBNB</td><td data-label="To" class="why">for the WBNB payout</td><td data-label="Block" class="num mono">140,033,934</td><td data-label="Status"><span class="st-confirmed">confirmed</span></td><td data-label="Transaction"><a class="mono" href="https://bscscan.com/tx/0x943be27a41494272db2e3614d6d3a77440ba736a4d3f926f6c72697b6ab6aa83" rel="noreferrer">0x943be27a…aa83</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Agent <span class="mono">0x3Ad89C454825Da12c5AF4654Ea7a52194AF0b669</span>. Spend cap $1 per run, worst case $0.264661. Network decisions in that run: 32 through the mixnet, 14 declared Nym bootstrap, 0 denied. One earlier attempt stopped before its first RPC request, after the exit-IP check: nothing was signed. The routing report lists it.</p>
+    <div class="id-pair">
+      
+      <article class="card idc">
+        <p class="kicker">ERC-8004 identity · BSC mainnet</p>
+        <p class="idn">Agent <strong>#425261</strong></p>
+        <dl class="idg">
+          <div><dt>Registry</dt><dd class="mono">0x8004A169…a432 <span class="why">chain 56</span></dd></div>
+          <div><dt>Owner</dt><dd class="mono">0x3Ad89C…b669</dd></div>
+          <div><dt>Profile on-chain</dt><dd>read back, matches · 1429 bytes</dd></div>
+          <div><dt>Transactions</dt><dd><a href="https://bscscan.com/tx/0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf" rel="noreferrer">register</a> · <a href="https://bscscan.com/tx/0xff280be991b7a888494c749f91733714a3d699a3355f5615a9ed0a9391942131" rel="noreferrer">uri</a></dd></div>
+        </dl>
+      </article>
+      
+      <article class="card idc">
+        <p class="kicker">ERC-8004 identity · BSC testnet</p>
+        <p class="idn">Agent <strong>#3318</strong></p>
+        <dl class="idg">
+          <div><dt>Registry</dt><dd class="mono">0x8004A818…BD9e <span class="why">chain 97</span></dd></div>
+          <div><dt>Owner</dt><dd class="mono">0xA3612e…9853</dd></div>
+          <div><dt>Profile on-chain</dt><dd>read back, matches · 1429 bytes</dd></div>
+          <div><dt>Transactions</dt><dd><a href="https://testnet.bscscan.com/tx/0x093e15cb0e5f125833536a317b62281437c8a3486d468335b2361be21ce03269" rel="noreferrer">register</a> · <a href="https://testnet.bscscan.com/tx/0xddffd6679eebe081c29cf663ce3a83fc5f2b910004b1ed07f12d81995f27c46e" rel="noreferrer">uri</a></dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="sec-head">
+      <p class="kicker">How it works</p>
+      <h2>Four parts. No fallback to the open internet.</h2>
+    </div>
+    <div class="steps">
+      <article class="card step"><span class="sn">1</span><h3>Mixnet tunnel</h3><p>Nym's <span class="mono">mix-fetch</span> (pinned at 3.1.2) carries every request as Sphinx packets through an entry gateway, three mix layers and an exit. Cover traffic and Poisson sending stay on, always.</p></article>
+      <article class="card step"><span class="sn">2</span><h3>Fail-closed guard</h3><p>Loaded before the app, it covers every way Node can reach the network: fetch, WebSocket, http, raw sockets, DNS, UDP, child processes and workers. Anything not declared in the manifest is denied before it connects.</p></article>
+      <article class="card step"><span class="sn">3</span><h3>Hash-chained ledger</h3><p>Every network decision is written before it happens, each entry hashing the one before it (SHA-256). Payouts go through a write-ahead journal, so a crash never loses or double-sends a payment.</p></article>
+      <article class="card step"><span class="sn">4</span><h3>Routing report</h3><p><span class="mono">npm run report</span> measures it all live and writes the report: every flow and why, the IP each echo service saw, the bypass suite, latency, and cover traffic.</p></article>
+    </div>
+  </section>
+
+  <section class="sec" id="evidence">
+    <div class="sec-head">
+      <p class="kicker">Evidence</p>
+      <h2>Five checks, all from real runs.</h2>
+      <p class="sec-sub">Measured 2026-12-17; report rebuilt 2026-12-18. A check that fails is shown as FAILED, with its error.</p>
+    </div>
+    <div class="checks">
+      <article class="check PASSED"><span class="n">01</span><span class="st">PASSED</span><p class="t">Every outbound flow declared, mixnet or clearnet with a reason</p><p class="d">undeclared flows: 0 across 10 application ledgers; DENY in application runs: 0</p></article>
+      <article class="check PASSED"><span class="n">02</span><span class="st">PASSED</span><p class="t">Source IP seen by two echo services, with and without the mixnet</p><p class="d">api.ipify.org: PASSED; checkip.amazonaws.com: PASSED</p></article>
+      <article class="check PASSED"><span class="n">03</span><span class="st">PASSED</span><p class="t">Accidental routing bypass is prevented and detected</p><p class="d">guard on: 13/13 blocked and logged; guard off (control): 13/13 leaked</p></article>
+      <article class="check PASSED"><span class="n">04</span><span class="st">PASSED</span><p class="t">Latency, at least 3 real flows, with and without the mixnet</p><p class="d">4 flows, N=20 after 2 warmups</p></article>
+      <article class="check PASSED"><span class="n">05</span><span class="st">PASSED</span><p class="t">Cover traffic and Poisson sending on</p><p class="d">disableCoverTraffic=false, disablePoissonTraffic=false</p></article>
+    </div>
+    <div class="ev-grid">
+      <article class="card">
+        <h3 class="card-h">What the echo services saw</h3>
+        <dl class="ipl">
+          <div><dt>Direct, without Ripyu</dt><dd class="mono">102.89.x.x</dd><dd class="why">masked; SHA-256 commitment <span class="mono">7ff94e0130d2…b31b</span> lets a judge verify it</dd></div>
+          <div><dt>Through the mixnet</dt><dd class="mono good">138.226.252.55</dd><dd class="why">a Nym exit, shown in full</dd></div>
+        </dl>
+        <p class="why">Mixnet exit IPs recorded in the report: <span class="mono">57.129.184.50</span>, <span class="mono">185.186.77.249</span>, <span class="mono">185.243.217.221</span>, <span class="mono">185.100.86.122</span>, <span class="mono">89.145.161.207</span>, <span class="mono">138.226.252.55</span>, <span class="mono">132.243.172.123</span>.</p>
+      </article>
+      <article class="card">
+        <h3 class="card-h">What privacy costs: median latency</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Request</th><th class="num">Mixnet</th><th class="num">Direct</th><th class="num">Ratio</th></tr></thead>
+          <tbody>
+<tr><td>eth_blockNumber</td><td class="num mono">972.1 ms</td><td class="num mono">275 ms</td><td class="num mono">3.53×</td></tr>
+<tr><td>eth_call latestRoundData (Chainlink BNB/USD)</td><td class="num mono">819.4 ms</td><td class="num mono">273.3 ms</td><td class="num mono">3.00×</td></tr>
+<tr><td>eth_getBalance</td><td class="num mono">939.1 ms</td><td class="num mono">272.9 ms</td><td class="num mono">3.44×</td></tr>
+<tr><td>eth_getTransactionCount</td><td class="num mono">872.7 ms</td><td class="num mono">249.3 ms</td><td class="num mono">3.50×</td></tr>
+          </tbody>
+        </table></div>
+        <p class="why">N=20 per flow after 2 warm-ups. Worst median ratio 3.53×; every mixnet median is under a second per call.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="privacy">
+    <div class="sec-head">
+      <p class="kicker">Privacy</p>
+      <h2>What it hides, and what it does not.</h2>
+      <p class="sec-sub">Ripyu protects the payer's network identity. Amounts and addresses on-chain are public, as on any BNB Chain transaction; hiding those is a different tool's job.</p>
+    </div>
+    <div class="card table-wrap">
+      <table class="stack">
+        <thead><tr><th>Who</th><th>Without Ripyu</th><th>With Ripyu</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Who"><strong>The RPC node</strong></td><td data-label="Without Ripyu">your IP, your wallet, your timing</td><td data-label="With Ripyu">a Nym exit IP and your wallet</td></tr>
+          <tr><td data-label="Who"><strong>Your ISP or Wi-Fi owner</strong></td><td data-label="Without Ripyu">that you talk to a BNB Chain RPC</td><td data-label="With Ripyu">encrypted packets to a Nym gateway, mixed with constant cover traffic</td></tr>
+          <tr><td data-label="Who"><strong>The Nym entry gateway</strong></td><td data-label="Without Ripyu">–</td><td data-label="With Ripyu">your IP, but not where the traffic goes or what it says</td></tr>
+          <tr><td data-label="Who"><strong>Anyone on BscScan</strong></td><td data-label="Without Ripyu">amounts and addresses</td><td data-label="With Ripyu">the same: out of scope</td></tr>
+          <tr><td data-label="Who"><strong>You, later</strong></td><td data-label="Without Ripyu">nothing to show</td><td data-label="With Ripyu">a hash-chained ledger and a routing report</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec" id="start">
+    <div class="sec-head">
+      <p class="kicker">Get started</p>
+      <h2>Runs on your machine. Your keys never leave it.</h2>
+      <p class="sec-sub">Ripyu is not a hosted service: a server that held your key and saw your requests would defeat the point. You need Node 22 or newer and a network that lets you reach Nym.</p>
+    </div>
+    <div class="start-grid">
+      <pre class="card code"><code>git clone https://github.com/webski101/Ripyu
+cd Ripyu
+npm ci
+npm test
+
+npm run init-env          # fresh keys in .env, never printed
+npm run leaks             # bypass suite: expect 13/13 blocked
+npm run agent:dry         # testnet payouts, signed but not sent
+npm run dashboard         # local console at 127.0.0.1
+
+# mainnet: a new wallet, a spend cap, and two explicit flags
+npm run init-env -- --mainnet
+npm run agent:mainnet -- --confirm-mainnet --max-spend-usd=1
+
+npm run verify-ledger     # recompute every hash</code></pre>
+      <div class="uses">
+        <article class="card use"><h3>DAO operations</h3><p>Weekly contributor payouts from a laptop, without the treasury wallet being logged next to a home IP every week.</p></article>
+        <article class="card use"><h3>Newsrooms and NGOs</h3><p>Paying people where being linked to you is dangerous. The guard stops accidental leaks, even from a library added later.</p></article>
+        <article class="card use"><h3>AI agent builders</h3><p>An agent with a public ERC-8004 identity and no network fingerprint: known by its wallet, not by where it runs.</p></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand"><svg class="logo-mark" aria-hidden="true"><use href="#mark"/></svg><span>Ripyu</span></div>
+    <div class="foot-meta">
+      <p>Built for the BNB Chain Privacy Hackathon, Nym track. Every figure on this page is generated from the evidence in the <a href="https://github.com/webski101/Ripyu" rel="noreferrer">repository</a>: <a href="https://github.com/webski101/Ripyu/blob/HEAD/report/report.json" rel="noreferrer">report.json</a>, <a href="https://github.com/webski101/Ripyu/blob/HEAD/docs/ROUTING_REPORT.md" rel="noreferrer">the routing report</a>, <a href="https://github.com/webski101/Ripyu/blob/HEAD/PROGRESS.md" rel="noreferrer">PROGRESS.md</a>.</p>
+      <p>No scripts, no trackers, no cookies. Fonts: Inter and JetBrains Mono (SIL Open Font License), served from this site.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
