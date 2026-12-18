@@ -186,7 +186,7 @@ runs.
   - plus 100,000 gas per transaction at the maximum gas price.
 
   If it is over, nothing is sent. Each transaction then reserves its share before it is signed.
-  On the live mainnet run the worst case was $0.264765 against a $1 cap.
+  On the live mainnet payout run the worst case was $0.264661 against a $1 cap (`report/agent-run-mainnet.json`).
 - Per-payee limits and a daily cap come from the policy (`dailyCapUsd` 0.5 on mainnet).
 - Write-ahead journal (`state/journal-bsc-*.jsonl`):
   - Every transaction is signed and journaled before it is broadcast.

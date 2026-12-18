@@ -18,6 +18,9 @@ Built for the BNB Chain Privacy Hackathon, Nym track ("Network Privacy for Walle
 - every committed ledger and journal hash chain, recomputed (one edited entry fails the build);
 - the routing report and website, rebuilt from the evidence and compared with the committed copies.
 
+The mainnet transactions and agent #425261 can be checked straight from BSC, without keys:
+`npm run verify:onchain`.
+
 ---
 
 ## Live on BSC mainnet

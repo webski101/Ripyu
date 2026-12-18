@@ -67,6 +67,19 @@
 - Negative check: changing one field (`port` 9001 to 9002) in one entry of `ledger/agent-mainnet.jsonl` made
   `verify-ledger` print `line 3: hash mismatch (entry was edited)` and exit 1.
 
+### Demo video
+- Rendered from an HTML composition, frame by frame at 1080p30: 2:55 (`ripyu-demo.mp4`) and a 1:31 cut for X
+  (`ripyu-teaser-x.mp4`; standard X accounts allow at most 2:20). The video files are not committed.
+- Live footage, recorded 2026-12-18 in the cloud development environment:
+  - The bypass suite with the guard enforcing (19:57 UTC): 13/13 blocked, extras 3/3, ledger verified, root `075c8e26…`.
+  - `npm run verify:onchain` (new `scripts/verify-onchain.js`, 20:00 UTC): reads the 5 mainnet receipts and
+    `ownerOf`/`getAgentWallet` for #425261 straight from BSC. Result: 5/5 success, owner matches
+    `report/identity-mainnet.json`, exit 0.
+- The mainnet payout scene replays the real console output of the 08:33 UTC run and is labelled as a replay.
+  The RPC log in the problem scene is labelled "illustration" and shows no real IP.
+- Fix found while making it: `docs/THREAT_MODEL.md` gave the dry run's worst case ($0.264765) as the live
+  run's. The live payout run's worst case was $0.264661 (`report/agent-run-mainnet.json`). Corrected.
+
 ## Phase 6: Stretch goals
 
 ### BSC mainnet (`npm run agent:mainnet`, `npm run identity:mainnet`)

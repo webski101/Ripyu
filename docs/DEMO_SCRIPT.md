@@ -1,4 +1,51 @@
-# Demo video script (about 2 min 50 s)
+# Demo video
+
+## The rendered video (2:55, 1080p30)
+
+The demo video was rendered from an HTML composition frame by frame, with on-screen captions and an
+original synthesized soundtrack. There is also a 1:31 cut for X, since standard X accounts allow at most
+2:20 of video. Nothing on screen is mocked. Where each scene comes from:
+
+| Time | Scene | Source |
+|---|---|---|
+| 0:00 | Title | – |
+| 0:07 | The problem | A diagram. The RPC log is labelled "illustration" and shows no real IP. |
+| 0:23 | How it works | A diagram; the exit IP shown is the real one from the mainnet payout run (132.243.172.123). |
+| 0:41 | The guard, live | The bypass suite, run live with the guard enforcing on 2026-12-18 at 19:57 UTC: 13/13 blocked, plus 3 extra attempts blocked, ledger verified. The guard-off control (13/13 leaked) comes from `report/report.json` (2026-12-17). |
+| 1:11 | Payouts on BSC mainnet | The console output of the real mainnet payout run (2026-12-18 08:33 UTC), replayed line by line and labelled as a replay. |
+| 1:47 | Check it on-chain | `npm run verify:onchain`, run live on 2026-12-18 at 20:00 UTC: 5/5 transactions succeeded, and the owner of #425261 matches. |
+| 2:04 | Agent identity | `report/identity-mainnet.json`, checked on-chain in the previous scene. |
+| 2:17 | Evidence | A screenshot of the live website, the latency figures from `report/report.json`, and the Verify workflow (run 50376041785, Node 22 and 24). |
+| 2:36 | What it does not hide | `docs/THREAT_MODEL.md` |
+| 2:47 | Close | Links |
+
+### Voice-over (optional)
+
+The captions are the voice-over, word for word, so the video works with or without a voice. To record
+one, read each line when its caption appears:
+
+| From | Line |
+|---|---|
+| 0:02 | A BNB Chain payout agent that never shows its network identity. |
+| 0:07 | Every payout starts with network requests: the price, the nonce, the gas, the broadcast. |
+| 0:15 | The RPC node that answers sees your wallet and your IP address together. One log ties the treasury to your home. |
+| 0:23 | Ripyu sends every one of those requests through the Nym mixnet, with cover traffic and Poisson sending on. |
+| 0:31 | No hop sees both who you are and what you do. The RPC node only ever sees a Nym exit. |
+| 0:41 | Privacy that depends on every library behaving is fragile. So a guard inside the process checks every connection. |
+| 0:52 | We attack it ourselves: 13 ways code can leak around the mixnet. Run live, all 13 are blocked and logged to a hash-chained ledger. |
+| 1:02 | With the guard off, all 13 leak, which proves each attack is real. |
+| 1:11 | This is the real payout run on BNB Chain mainnet, replayed from its console output. Mainnet needs three flags and a spend cap. |
+| 1:23 | It checks its exit IP, verifies the Chainlink BNB/USD feed, refuses stale prices, and checks the worst case against the cap. |
+| 1:35 | Then it pays in BNB and WBNB. Each transaction is journaled before broadcast, so a crash can never pay twice. |
+| 1:47 | Don't take our word for it: anyone can read the result straight from the chain. |
+| 1:56 | Five mainnet transactions, all successful. No keys needed to check. |
+| 2:04 | The agent has an ERC-8004 identity on BSC mainnet, #425261, and it registered that identity through the mixnet too. |
+| 2:17 | npm run report writes the routing report from the ledgers. The cost of privacy is measured, not rounded: about 3× on reads. |
+| 2:26 | And on every push, GitHub re-verifies every hash chain and rebuilds the report from the committed evidence. |
+| 2:36 | What Ripyu does not hide: amounts and addresses on-chain. That is a shielded pool's job. Ripyu hides who is talking, and from where. |
+| 2:48 | Open source. Live on BSC mainnet. Every number in this video comes from a real run. |
+
+## Recording your own instead
 
 **The story:** Amara runs operations for a small DAO and pays contributors in BNB from her laptop.
 Every payout asks a public RPC node for the price, the nonce and the gas. That node logs her home IP

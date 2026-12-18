@@ -30,6 +30,7 @@
     "dashboard": "node --import ./src/guard/register.js src/dashboard/server.js --ripyu-guard=enforce --ripyu-profile=dashboard --ripyu-ledger=ledger/dashboard.jsonl",
     "observed-flows": "node scripts/observed-flows.js",
     "verify-ledger": "node scripts/verify-ledger.js",
+    "verify:onchain": "node scripts/verify-onchain.js",
     "test": "node --test \"test/**/*.test.js\""
   },
   "dependencies": {
