@@ -76,6 +76,12 @@ test('exit-IP echo: one timeout is retried and recorded; two stop the run before
   const run = JSON.parse(fs.readFileSync(path.join(twice, 'report/agent-run-dry.json'), 'utf8'));
   assert.equal(run.steps.find((s) => s.name === 'mixnet.exit-ip').status, 'FAILED');
   assert.equal((run.payouts ?? []).length, 0, 'nothing planned or signed');
+  // The failure is also kept under report/failed/, so a later run cannot overwrite it.
+  const kept = fs.readdirSync(path.join(twice, 'report/failed'));
+  assert.equal(kept.length, 1);
+  assert.match(kept[0], /^agent-run-dry-\d{4}-\d\d-\d\dT/);
+  assert.match(f.out, /failed run kept in report[\\/]failed[\\/]agent-run-dry-/);
+  assert.ok(!fs.existsSync(path.join(once, 'report/failed')), 'a passing run keeps no failure copy');
 });
 
 test('insufficient balance: refused before anything is signed', () => {

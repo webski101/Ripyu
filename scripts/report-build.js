@@ -58,6 +58,24 @@ export function buildReport({ now = new Date() } = {}) {
   const leaks = readJson('report/leaks.json');
   const control = readJson('report/leaks-control.json');
   const payouts = readJson('report/payouts.json');
+  const payoutsMainnet = readJson('report/payouts-mainnet.json');
+  const runMainnet = readJson('report/agent-run-mainnet.json');
+  const identities = [readJson('report/identity.json'), readJson('report/identity-mainnet.json')].filter(Boolean);
+  // Every process that wrote to the mainnet payout ledger, and whether it reached the chain: a run that
+  // stopped before its first RPC request is listed too, so a failed attempt is never hidden.
+  const mainnetAttempts = (() => {
+    const file = 'ledger/agent-mainnet.jsonl';
+    if (!fs.existsSync(file)) return [];
+    const byPid = new Map();
+    for (const e of readLedger(file)) {
+      const a = byPid.get(e.pid) ?? { pid: e.pid, startedAt: e.ts, rpcRequests: 0, echoAttempts: 0, deny: 0 };
+      if (e.flowId === 'bsc-mainnet-rpc') a.rpcRequests += 1;
+      if (e.flowId === 'echo-ipify') a.echoAttempts += 1;
+      if (e.decision === 'DENY') a.deny += 1;
+      byPid.set(e.pid, a);
+    }
+    return [...byPid.values()].sort((x, y) => x.startedAt.localeCompare(y.startedAt));
+  })();
   const agentRun = readJson('report/agent-run.json');
   const agentDry = readJson('report/agent-run-dry.json');
   const observeRun = readJson('report/observe-run.json');
@@ -172,6 +190,12 @@ export function buildReport({ now = new Date() } = {}) {
     latency,
     tunnelSetup: setupHistory,
     payouts: payouts ? { confirmed: payouts.confirmed, agent: payouts.agent, payouts: payouts.payouts, wraps: payouts.wraps, journal: payouts.journal } : null,
+    mainnet: payoutsMainnet ? {
+      confirmed: payoutsMainnet.confirmed, agent: payoutsMainnet.agent, payouts: payoutsMainnet.payouts, wraps: payoutsMainnet.wraps, journal: payoutsMainnet.journal,
+      lastRun: runMainnet ? { startedAt: runMainnet.startedAt, exitIp: runMainnet.steps?.find((x) => x.name === 'mixnet.exit-ip')?.exitIp ?? null, maxSpendUsd: runMainnet.maxSpendUsd, budget: runMainnet.budget ?? null, spendCap: runMainnet.spendCap ?? null, decisions: runMainnet.decisions } : null,
+      attempts: mainnetAttempts,
+    } : null,
+    identities: identities.map((i) => ({ network: i.network ?? 'bsc-testnet', chainId: i.chainId, agentId: i.agentId, agentRegistry: i.agentRegistry, owner: i.owner, tokenURIMatches: i.onChain?.tokenURIMatches ?? null, agentURIBytes: i.agentURIBytes ?? null, txs: i.history ?? [], decisions: i.decisions })),
     settings: { tunnel: opts, coverTrafficAndPoissonOn: coverOn, profile: m?.guard?.profile ?? null, addresses: m?.addresses ?? null, ipCommitment: m?.ipCommitment ?? null },
     versions,
   };
@@ -276,9 +300,36 @@ export function renderMarkdown(r) {
     p('');
   }
 
+  // 6
+  p('## 6. End to end on BSC mainnet', '');
+  if (!r.mainnet) p('**NOT RUN.**', '');
+  else {
+    const m = r.mainnet;
+    p(`Source: ${code('report/payouts-mainnet.json')}, ${code('report/agent-run-mainnet.json')} and the hash-chained mainnet journal ${code(m.journal.file)} (verified: ${m.journal.verified ? 'yes' : '**NO**'}). Same agent code as section 5, run with ${code('--mainnet --confirm-mainnet --max-spend-usd=<n>')}: a separate key, journal and ledger, and a per-run spend cap counting value plus every transaction\'s gas at the policy\'s maximum gas price. Every request went through the mixnet (${code('ledger/agent-mainnet.jsonl')}, flow ${code('bsc-mainnet-rpc')}).`, '');
+    if (m.lastRun) p(`Last run ${m.lastRun.startedAt}: mixnet exit ${code(m.lastRun.exitIp ?? 'unknown')}; cap $${m.lastRun.maxSpendUsd}, worst case $${m.lastRun.budget?.spendCap?.worstCaseUsd ?? '?'}; decisions ${esc(JSON.stringify(m.lastRun.decisions))}.`, '');
+    p(`Agent ${code(m.agent)}: **${m.confirmed} payouts confirmed on chain 56.**`, '', '| Payout | Status | Block | Transaction |', '|---|---|---|---|');
+    for (const x of m.payouts) p(`| ${x.token} $${x.usd} → ${code(x.payee)} | ${x.status} | ${fmt(x.blockNumber)} | [${x.txHash.slice(0, 18)}…](${x.explorerUrl}) |`);
+    for (const w of m.wraps) p(`| wrap BNB → WBNB (for the WBNB payout) | ${w.status} | ${fmt(w.blockNumber)} | [${w.txHash.slice(0, 18)}…](${w.explorerUrl}) |`);
+    p('');
+    if (m.attempts.length) {
+      p('Every mainnet payout attempt in the ledger (one row per process). A run that never reached the RPC stopped before anything could be signed:', '', '| Started | RPC requests | Exit-IP echo attempts | DENY | Outcome |', '|---|---|---|---|---|');
+      for (const a of m.attempts) p(`| ${a.startedAt} | ${a.rpcRequests} | ${a.echoAttempts} | ${a.deny} | ${a.rpcRequests ? 'reached the chain' : '**FAILED** before the first RPC request (nothing signed or sent; its run file was overwritten by the next run, so the error text is not kept)'} |`);
+      p('');
+    }
+  }
+
+  // 7
+  p('## 7. Agent identity (ERC-8004)', '');
+  if (!r.identities.length) p('**NOT RUN.**', '');
+  else {
+    p(`Sources: ${code('report/identity.json')}, ${code('report/identity-mainnet.json')}. The agent registered itself in the official ERC-8004 Identity Registry, through the mixnet, with its whole registration file on-chain as a ${code('data:')} URI, then read it back.`, '', '| Network | agentId | Registry | Owner | tokenURI matches | Transactions |', '|---|---|---|---|---|---|');
+    for (const i of r.identities) p(`| ${i.network} | **${i.agentId}** | ${code(i.agentRegistry)} | ${code(i.owner)} | ${i.tokenURIMatches === true ? 'yes' : '**NO**'} (${i.agentURIBytes} bytes) | ${i.txs.map((t) => `[${t.kind.replace('identity-', '')}](${t.explorerUrl})`).join(', ')} |`);
+    p('');
+  }
+
   // footer
   p('---', '', '### Reproduce', '');
-  p('```', 'npm ci', 'npm run init-env          # creates .env: testnet key, baseline key, IP salt (never printed)', 'npm test', 'npm run leaks             # bypass suite, guard on', 'npm run leaks:control     # the same attempts, guard off', 'npm run agent             # payouts on BSC testnet (fund the printed address first)', 'npm run agent:flows', 'npm run report            # live measurements, then this file', 'npm run verify-ledger', '```', '');
+  p('```', 'npm ci', 'npm run init-env          # creates .env: testnet key, baseline key, IP salt (never printed)', 'npm test', 'npm run leaks             # bypass suite, guard on', 'npm run leaks:control     # the same attempts, guard off', 'npm run agent             # payouts on BSC testnet (fund the printed address first)', 'npm run agent:flows', 'npm run identity          # ERC-8004 identity on BSC testnet', 'npm run init-env -- --mainnet', 'npm run agent:mainnet -- --confirm-mainnet --max-spend-usd=1', 'npm run identity:mainnet -- --confirm-mainnet --max-spend-usd=2', 'npm run report            # live measurements, then this file', 'npm run verify-ledger', '```', '');
   p('### Run facts', '');
   const v = r.versions;
   p(`- Generated: ${r.generatedAt}; measured: ${r.measuredAt ?? 'NOT MEASURED'}`);

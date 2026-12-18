@@ -24,6 +24,7 @@ import { Journal, utcDay } from './journal.js';
 import { validatePolicy, validatePayees, planPayouts, usdToWei, readJson } from './policy.js';
 import { loadDotEnv } from '../util/env.js';
 import { exitIpCheck } from './exit-ip.js';
+import { writeRunFile } from '../util/run-file.js';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -225,7 +226,8 @@ const bigSafe = (_, v) => (typeof v === 'bigint' ? v.toString() : v);
 const SUFFIX = sel.mainnet ? '-mainnet' : '';
 const RUN_OUT = opt('run-out', `report/agent-run${SUFFIX}${DRY ? '-dry' : ''}.json`);
 const PAYOUTS_OUT = `report/payouts${SUFFIX}.json`;
-fs.writeFileSync(RUN_OUT, `${JSON.stringify(run, bigSafe, 2)}\n`);
+const keptFailure = writeRunFile(RUN_OUT, run, exitCode !== 0);
+if (keptFailure) log(`failed run kept in ${keptFailure}`);
 
 if (!DRY) {
   // All confirmed payouts in the journal (every run so far), with explorer links.

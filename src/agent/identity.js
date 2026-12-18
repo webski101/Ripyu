@@ -27,6 +27,7 @@ import { Journal } from './journal.js';
 import { validatePolicy, readJson } from './policy.js';
 import { loadDotEnv } from '../util/env.js';
 import { exitIpCheck } from './exit-ip.js';
+import { writeRunFile } from '../util/run-file.js';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -239,6 +240,7 @@ run.tunnel = tunnelInfo;
 run.decisions = guard.counts;
 run.finishedAt = new Date().toISOString();
 fs.mkdirSync('report', { recursive: true });
-fs.writeFileSync(OUT, `${JSON.stringify(run, bigSafe, 2)}\n`);
+const keptFailure = writeRunFile(OUT, run, exitCode !== 0);
+if (keptFailure) log(`failed run kept in ${keptFailure}`);
 log(`\nwrote ${OUT}; agentId ${run.agentId ?? 'none yet'} in ${run.agentRegistry}; decisions this run: ${JSON.stringify(guard.counts)}`);
 await stopTunnelAndExit(exitCode);

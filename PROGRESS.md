@@ -8,7 +8,7 @@
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
 | 5. Dashboard | **PASSED** 2026-12-18: bypass suite and payout dry run from the dashboard through the real mixnet; 84/84 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
-| 6. Stretch | **In progress.** ERC-8004 identity **PASSED** 2026-12-18 on testnet: agent **#3318** (`report/identity.json`). Mainnet: built and tested (100/100), every address verified from official docs and on-chain; awaiting funding and the live run on the developer's machine. Docker kill switch: not started |
+| 6. Stretch | **Mainnet PASSED** 2026-12-18: 2 payouts confirmed on BSC mainnet through the mixnet (BNB and WBNB, $0.20, cap $1), and Ripyu is ERC-8004 agent **#425261** on mainnet (**#3318** on testnet); all checked independently on-chain; routing report sections 6 and 7. One earlier mainnet attempt FAILED at the exit-IP check before any RPC request (nothing signed). Docker kill switch: not started |
 | 7. Docs | not started |
 
 ## Phase 6: Stretch goals
@@ -51,11 +51,57 @@ against an in-memory chain 56 at the mainnet addresses: a $0.25 cap stops the ru
 a $1 cap pays both with `bscscan.com` links and a separate journal; mainnet dry run; identity: a $0.50 cap refuses
 `register()` (worst case $0.54), a $2 cap registers in `eip155:56:0x8004A169…`.
 
-### Mainnet live run (to do on the developer's machine)
-`npm run init-env -- --mainnet`; send about 0.002 BNB (BEP20) to the printed MAINNET agent address; then
-`npm run agent:mainnet:dry -- --confirm-mainnet --max-spend-usd=1`, `npm run agent:mainnet -- --confirm-mainnet --max-spend-usd=1`,
-`npm run identity:mainnet -- --confirm-mainnet --max-spend-usd=2`, `npm run verify-ledger`; commit `ledger/`, `report/`,
-`state/`, `payees.mainnet.json`, `ripyu.policy.mainnet.json`.
+### Mainnet live run: PASSED (developer's Windows machine, Node v24.14.1, 2026-12-18)
+Funding: the new agent wallet `0x3Ad89C454825Da12c5AF4654Ea7a52194AF0b669` received 0.002012056157204951 BNB
+(checked on-chain before any run).
+
+**1. `npm run agent:mainnet:dry -- --confirm-mainnet --max-spend-usd=1`, 08:25 UTC: PASSED.** Exit 128.127.180.226;
+chain id 56; feed "BNB / USD" $431.76659, **29 s old** (a strict 27 s limit would have refused it: the measured
+behaviour from the feed sampling above); WBNB verified (3124 bytes); plan 2 payouts, $0.20; worst case $0.264765
+against the $1 cap; both signed, nothing sent. Decisions MIXNET 21, CLEARNET_EXCEPTION 14, DENY 0
+(`ledger/agent-mainnet-dry.jsonl`, `report/agent-run-mainnet-dry.json`).
+
+**2. First `npm run agent:mainnet`, 08:26:42 UTC: FAILED before the first RPC request.** From
+`ledger/agent-mainnet.jsonl` (process 3972): the tunnel came up (14 Nym bootstrap decisions), the exit-IP echo was
+tried twice (08:26:57 and the retry at 08:27:21), and the process made **no** RPC request: no balance read, nothing
+signed, the journal's first entry is from the next run. Its run file was overwritten by the next run, so the error
+text was not kept (most likely the exit-IP timeout seen once in Phase 5, but that is not recorded, so it is not
+claimed). Fixed: a failed run is now also written to `report/failed/<run>-<start time>.json`
+(`src/util/run-file.js`, tested), so it can never be overwritten again. The routing report lists every attempt.
+
+**3. `npm run agent:mainnet -- --confirm-mainnet --max-spend-usd=1`, 08:33 UTC: PASSED.** Tunnel 10316.6 ms;
+exit **132.243.172.123**; chain id 56; price $431.07132358 (9 s old); worst case $0.264661 against the $1 cap.
+- BNB $0.10 → payee 1: [`0x9ee1fb53…d0ee`](https://bscscan.com/tx/0x9ee1fb530c90ff990a16e210e1b8197253b7d348771350c93be5ccdf9150d0ee), block 140033919, 21,000 gas.
+- wrap: [`0x943be27a…aa83`](https://bscscan.com/tx/0x943be27a41494272db2e3614d6d3a77440ba736a4d3f926f6c72697b6ab6aa83), block 140033934, 45,038 gas.
+- WBNB $0.10 → payee 2: [`0xa2903fe6…da33`](https://bscscan.com/tx/0xa2903fe6b8713a601a7494477cfcade28b4d95f1621a1fd19af4e140c170da33), block 140033958, 46,794 gas.
+- Decisions MIXNET 32, CLEARNET_EXCEPTION 14, DENY 0.
+
+**4. `npm run identity:mainnet -- --confirm-mainnet --max-spend-usd=2`, 08:35 UTC: PASSED.** Tunnel 31352.6 ms (the
+IPR handshake took 17.5 s); exit **213.210.21.111**; registry verified on chain 56; price $431.544 (31 s old).
+Spend cap: $0.53943 reserved per transaction (2.5M gas at 0.5 gwei), $1.07886 of $2 in total.
+- `register()`: [`0x6761e30d…09bf`](https://bscscan.com/tx/0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf), block 140034407, 106,883 gas → **agentId 425261**.
+- `setAgentURI`: [`0xff280be9…2131`](https://bscscan.com/tx/0xff280be991b7a888494c749f91733714a3d699a3355f5615a9ed0a9391942131), block 140034469, 1,088,811 gas.
+- Read back: `tokenURIMatches: true`, agent wallet = the agent, 1429 bytes.
+- Decisions MIXNET 30, CLEARNET_EXCEPTION **16**, DENY 0. The 2 extra are DNS lookups of `validator.nymtech.net`
+  (declared flow `nym-api-dns`) during two later Nym topology fetches at 08:36:05 and 08:36:08; the other runs'
+  later topology fetches made no new DNS lookup. Nothing undeclared.
+
+**`npm run verify-ledger`:** all 14 ledgers OK, including `ledger/agent-mainnet.jsonl` (62 entries, root
+`b9c9565045daf0048b304d52d1d34fb6d670e64e0412b9eec89a62f58201486c`), `ledger/identity-mainnet.jsonl` (46, root
+`72d779e61170bf15aaa30ac8569433707f8c67974e5c388a17400b6c75ccd1bc`) and `state/journal-bsc-mainnet.jsonl` (16, root
+`c8a5f1d5638f6ad98af828ffaddd122960af23db6d1a77bf083aa60929287959`).
+
+### Mainnet, checked independently (cloud container, direct mainnet RPC)
+- All 5 transactions: `status: success`, chain id 56, from the agent, at 0.05 gwei; the wrap decodes as `deposit()`
+  and the WBNB payout as `transfer(0xeeC14DA3…9d45, 231980172490971)`.
+- Payee 1 holds 0.000231980172490971 BNB, payee 2 holds 0.000231980172490971 WBNB: exactly what the agent sent.
+- The payouts cost the agent 0.000469601944981942 BNB, which is exactly the value sent (0.000463960344981942) plus
+  gas (112,832 x 0.05 gwei), to the wei: about $0.20. The identity cost 0.0000597847 BNB (about $0.026).
+- `ownerOf(425261)` and `getAgentWallet(425261)` = the agent; `tokenURI(425261)` is byte-for-byte the file built from
+  `ripyu.identity.json` with `registrations: [{ agentId: 425261, agentRegistry: "eip155:56:0x8004A169…a432" }]`.
+- `npm run report:build` (offline): all 5 checks PASSED; undeclared flows 0 across 10 application ledgers; new
+  sections "6. End to end on BSC mainnet" (with every attempt, including the failed one) and "7. Agent identity".
+- IPs in the mainnet files: only the three mixnet exits. Tests: 100/100.
 
 ### ERC-8004 agent identity (`npm run identity`, `npm run identity:dry`)
 **Registry, verified before use (rule 1):**

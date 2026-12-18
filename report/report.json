@@ -1,13 +1,13 @@
 {
   "kind": "ripyu-routing-report",
-  "generatedAt": "2026-12-18T06:27:26.238Z",
+  "generatedAt": "2026-12-18T08:43:40.439Z",
   "measuredAt": "2026-12-17T15:00:51.524Z",
   "checks": [
     {
       "id": "flows",
       "title": "Every outbound flow declared, mixnet or clearnet with a reason",
       "status": "PASSED",
-      "detail": "undeclared flows: 0 across 7 application ledgers; DENY in application runs: 0"
+      "detail": "undeclared flows: 0 across 10 application ledgers; DENY in application runs: 0"
     },
     {
       "id": "echo",
@@ -58,7 +58,10 @@
           "ledger/report.jsonl": 7,
           "ledger/observe.jsonl": 7,
           "ledger/agent-dry-dashboard.jsonl": 14,
+          "ledger/agent-mainnet-dry.jsonl": 7,
+          "ledger/agent-mainnet.jsonl": 14,
           "ledger/identity-dry.jsonl": 7,
+          "ledger/identity-mainnet.jsonl": 7,
           "ledger/identity.jsonl": 7
         }
       },
@@ -82,7 +85,10 @@
           "ledger/report.jsonl": 3,
           "ledger/observe.jsonl": 3,
           "ledger/agent-dry-dashboard.jsonl": 7,
+          "ledger/agent-mainnet-dry.jsonl": 3,
+          "ledger/agent-mainnet.jsonl": 6,
           "ledger/identity-dry.jsonl": 3,
+          "ledger/identity-mainnet.jsonl": 5,
           "ledger/identity.jsonl": 3
         }
       },
@@ -106,7 +112,10 @@
           "ledger/report.jsonl": 2,
           "ledger/observe.jsonl": 2,
           "ledger/agent-dry-dashboard.jsonl": 4,
+          "ledger/agent-mainnet-dry.jsonl": 2,
+          "ledger/agent-mainnet.jsonl": 4,
           "ledger/identity-dry.jsonl": 2,
+          "ledger/identity-mainnet.jsonl": 2,
           "ledger/identity.jsonl": 2
         }
       },
@@ -130,7 +139,10 @@
           "ledger/report.jsonl": 2,
           "ledger/observe.jsonl": 2,
           "ledger/agent-dry-dashboard.jsonl": 4,
+          "ledger/agent-mainnet-dry.jsonl": 2,
+          "ledger/agent-mainnet.jsonl": 4,
           "ledger/identity-dry.jsonl": 2,
+          "ledger/identity-mainnet.jsonl": 2,
           "ledger/identity.jsonl": 2
         }
       },
@@ -154,8 +166,35 @@
           "ledger/report.jsonl": 88,
           "ledger/observe.jsonl": 8,
           "ledger/agent-dry-dashboard.jsonl": 28,
+          "ledger/agent-mainnet-dry.jsonl": 0,
+          "ledger/agent-mainnet.jsonl": 0,
           "ledger/identity-dry.jsonl": 11,
+          "ledger/identity-mainnet.jsonl": 0,
           "ledger/identity.jsonl": 27
+        }
+      },
+      {
+        "id": "bsc-mainnet-rpc",
+        "destination": "https://bsc-dataseed.bnbchain.org:443",
+        "route": "mixnet",
+        "profiles": [
+          "agent"
+        ],
+        "caller": null,
+        "identityLinked": false,
+        "purpose": "BSC mainnet JSON-RPC (only with --mainnet --confirm-mainnet --max-spend-usd): chain id, Chainlink BNB/USD eth_call, WBNB and ERC-8004 registry reads, balance, nonce, gas, raw transaction broadcast, receipts.",
+        "reason": null,
+        "observed": {
+          "ledger/agent.jsonl": 0,
+          "ledger/agent-dry.jsonl": 0,
+          "ledger/report.jsonl": 0,
+          "ledger/observe.jsonl": 0,
+          "ledger/agent-dry-dashboard.jsonl": 0,
+          "ledger/agent-mainnet-dry.jsonl": 20,
+          "ledger/agent-mainnet.jsonl": 31,
+          "ledger/identity-dry.jsonl": 0,
+          "ledger/identity-mainnet.jsonl": 29,
+          "ledger/identity.jsonl": 0
         }
       },
       {
@@ -178,7 +217,10 @@
           "ledger/report.jsonl": 1,
           "ledger/observe.jsonl": 1,
           "ledger/agent-dry-dashboard.jsonl": 2,
+          "ledger/agent-mainnet-dry.jsonl": 1,
+          "ledger/agent-mainnet.jsonl": 3,
           "ledger/identity-dry.jsonl": 1,
+          "ledger/identity-mainnet.jsonl": 1,
           "ledger/identity.jsonl": 1
         }
       },
@@ -200,7 +242,10 @@
           "ledger/report.jsonl": 1,
           "ledger/observe.jsonl": 0,
           "ledger/agent-dry-dashboard.jsonl": 0,
+          "ledger/agent-mainnet-dry.jsonl": 0,
+          "ledger/agent-mainnet.jsonl": 0,
           "ledger/identity-dry.jsonl": 0,
+          "ledger/identity-mainnet.jsonl": 0,
           "ledger/identity.jsonl": 0
         }
       },
@@ -221,7 +266,10 @@
           "ledger/report.jsonl": 90,
           "ledger/observe.jsonl": 0,
           "ledger/agent-dry-dashboard.jsonl": 0,
+          "ledger/agent-mainnet-dry.jsonl": 0,
+          "ledger/agent-mainnet.jsonl": 0,
           "ledger/identity-dry.jsonl": 0,
+          "ledger/identity-mainnet.jsonl": 0,
           "ledger/identity.jsonl": 0
         }
       },
@@ -242,7 +290,10 @@
           "ledger/report.jsonl": 2,
           "ledger/observe.jsonl": 0,
           "ledger/agent-dry-dashboard.jsonl": 0,
+          "ledger/agent-mainnet-dry.jsonl": 0,
+          "ledger/agent-mainnet.jsonl": 0,
           "ledger/identity-dry.jsonl": 0,
+          "ledger/identity-mainnet.jsonl": 0,
           "ledger/identity.jsonl": 0
         }
       },
@@ -263,7 +314,10 @@
           "ledger/report.jsonl": 1,
           "ledger/observe.jsonl": 0,
           "ledger/agent-dry-dashboard.jsonl": 0,
+          "ledger/agent-mainnet-dry.jsonl": 0,
+          "ledger/agent-mainnet.jsonl": 0,
           "ledger/identity-dry.jsonl": 0,
+          "ledger/identity-mainnet.jsonl": 0,
           "ledger/identity.jsonl": 0
         }
       },
@@ -284,7 +338,10 @@
           "ledger/report.jsonl": 1,
           "ledger/observe.jsonl": 0,
           "ledger/agent-dry-dashboard.jsonl": 0,
+          "ledger/agent-mainnet-dry.jsonl": 0,
+          "ledger/agent-mainnet.jsonl": 0,
           "ledger/identity-dry.jsonl": 0,
+          "ledger/identity-mainnet.jsonl": 0,
           "ledger/identity.jsonl": 0
         }
       },
@@ -305,7 +362,10 @@
           "ledger/report.jsonl": 1,
           "ledger/observe.jsonl": 0,
           "ledger/agent-dry-dashboard.jsonl": 0,
+          "ledger/agent-mainnet-dry.jsonl": 0,
+          "ledger/agent-mainnet.jsonl": 0,
           "ledger/identity-dry.jsonl": 0,
+          "ledger/identity-mainnet.jsonl": 0,
           "ledger/identity.jsonl": 0
         }
       },
@@ -326,7 +386,10 @@
           "ledger/report.jsonl": 1,
           "ledger/observe.jsonl": 0,
           "ledger/agent-dry-dashboard.jsonl": 0,
+          "ledger/agent-mainnet-dry.jsonl": 0,
+          "ledger/agent-mainnet.jsonl": 0,
           "ledger/identity-dry.jsonl": 0,
+          "ledger/identity-mainnet.jsonl": 0,
           "ledger/identity.jsonl": 0
         }
       }
@@ -445,6 +508,48 @@
         }
       },
       {
+        "file": "ledger/agent-mainnet-dry.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 35,
+        "rootHash": "242ec035fbe41983925332a693a2add9d0a25dba6809be05bff5c78e9173ab0f",
+        "decisions": {
+          "CLEARNET_EXCEPTION": 14,
+          "MIXNET": 21
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {
+          "nym-api": 7,
+          "nym-api-dns": 3,
+          "nym-gateway": 2,
+          "nym-gateway-dns": 2,
+          "echo-ipify": 1,
+          "bsc-mainnet-rpc": 20
+        }
+      },
+      {
+        "file": "ledger/agent-mainnet.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 62,
+        "rootHash": "b9c9565045daf0048b304d52d1d34fb6d670e64e0412b9eec89a62f58201486c",
+        "decisions": {
+          "CLEARNET_EXCEPTION": 28,
+          "MIXNET": 34
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {
+          "nym-api": 14,
+          "nym-api-dns": 6,
+          "nym-gateway": 4,
+          "nym-gateway-dns": 4,
+          "echo-ipify": 3,
+          "bsc-mainnet-rpc": 31
+        }
+      },
+      {
         "file": "ledger/identity-dry.jsonl",
         "present": true,
         "verified": true,
@@ -463,6 +568,27 @@
           "nym-gateway-dns": 2,
           "echo-ipify": 1,
           "bsc-testnet-rpc": 11
+        }
+      },
+      {
+        "file": "ledger/identity-mainnet.jsonl",
+        "present": true,
+        "verified": true,
+        "entries": 46,
+        "rootHash": "72d779e61170bf15aaa30ac8569433707f8c67974e5c388a17400b6c75ccd1bc",
+        "decisions": {
+          "CLEARNET_EXCEPTION": 16,
+          "MIXNET": 30
+        },
+        "undeclared": 0,
+        "denied": 0,
+        "byFlow": {
+          "nym-api": 7,
+          "nym-api-dns": 5,
+          "nym-gateway": 2,
+          "nym-gateway-dns": 2,
+          "echo-ipify": 1,
+          "bsc-mainnet-rpc": 29
         }
       },
       {
@@ -1069,6 +1195,162 @@
       "rootHash": "197864c0695d49579c56de93a87ff0b4df9f1e90775bbb43c61da7bcea860307"
     }
   },
+  "mainnet": {
+    "confirmed": 2,
+    "agent": "0x3Ad89C454825Da12c5AF4654Ea7a52194AF0b669",
+    "payouts": [
+      {
+        "day": "2026-12-18",
+        "payee": "0xAd121b2814f674d1408Ce182D4fF7D5FE953383A",
+        "token": "BNB",
+        "usd": 0.1,
+        "amountWei": "231980172490971",
+        "priceAnswer": "43107132358",
+        "status": "confirmed",
+        "txHash": "0x9ee1fb530c90ff990a16e210e1b8197253b7d348771350c93be5ccdf9150d0ee",
+        "explorerUrl": "https://bscscan.com/tx/0x9ee1fb530c90ff990a16e210e1b8197253b7d348771350c93be5ccdf9150d0ee",
+        "blockNumber": 140033919,
+        "reason": null
+      },
+      {
+        "day": "2026-12-18",
+        "payee": "0xeeC14DA3aB51C8b1e30a4Db8c0735Bdf9c779d45",
+        "token": "WBNB",
+        "usd": 0.1,
+        "amountWei": "231980172490971",
+        "priceAnswer": "43107132358",
+        "status": "confirmed",
+        "txHash": "0xa2903fe6b8713a601a7494477cfcade28b4d95f1621a1fd19af4e140c170da33",
+        "explorerUrl": "https://bscscan.com/tx/0xa2903fe6b8713a601a7494477cfcade28b4d95f1621a1fd19af4e140c170da33",
+        "blockNumber": 140033958,
+        "reason": null
+      }
+    ],
+    "wraps": [
+      {
+        "day": "2026-12-18",
+        "amountWei": "231980172490971",
+        "status": "confirmed",
+        "txHash": "0x943be27a41494272db2e3614d6d3a77440ba736a4d3f926f6c72697b6ab6aa83",
+        "explorerUrl": "https://bscscan.com/tx/0x943be27a41494272db2e3614d6d3a77440ba736a4d3f926f6c72697b6ab6aa83",
+        "blockNumber": 140033934
+      }
+    ],
+    "journal": {
+      "file": "state/journal-bsc-mainnet.jsonl",
+      "verified": true,
+      "entries": 9,
+      "rootHash": "d7ad9862a6aba4f8a861fc5268ae4d6c768a52247b4da0debe1f8c10e0f67f1c"
+    },
+    "lastRun": {
+      "startedAt": "2026-12-18T08:33:07.925Z",
+      "exitIp": "132.243.172.123",
+      "maxSpendUsd": 1,
+      "budget": {
+        "balanceBnb": "0.002012056157204951",
+        "needBnb": "0.000478960344981942",
+        "valueBnb": "0.000463960344981942",
+        "gasBoundBnb": "0.000015",
+        "wrapBnb": "0.000231980172490971",
+        "txs": 3,
+        "priceUsd": 431.07132358,
+        "spendCap": {
+          "maxSpendUsd": 1,
+          "worstCaseBnb": "0.000613960344981942",
+          "worstCaseUsd": 0.264661
+        }
+      },
+      "spendCap": {
+        "maxSpendUsd": 1,
+        "capWei": "2319801724909719",
+        "reservedWei": "613960344981942",
+        "reservedUsd": 0.264661
+      },
+      "decisions": {
+        "MIXNET": 32,
+        "CLEARNET_EXCEPTION": 14,
+        "DENY": 0
+      }
+    },
+    "attempts": [
+      {
+        "pid": 3972,
+        "startedAt": "2026-12-18T08:26:42.301Z",
+        "rpcRequests": 0,
+        "echoAttempts": 2,
+        "deny": 0
+      },
+      {
+        "pid": 22644,
+        "startedAt": "2026-12-18T08:33:08.015Z",
+        "rpcRequests": 31,
+        "echoAttempts": 1,
+        "deny": 0
+      }
+    ]
+  },
+  "identities": [
+    {
+      "network": "bsc-testnet",
+      "chainId": 97,
+      "agentId": "3318",
+      "agentRegistry": "eip155:97:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "owner": "0xA3612eBEC79B6a3F4920F1BacAa2E2E1e9919853",
+      "tokenURIMatches": true,
+      "agentURIBytes": 1429,
+      "txs": [
+        {
+          "kind": "identity-register",
+          "status": "confirmed",
+          "txHash": "0x093e15cb0e5f125833536a317b62281437c8a3486d468335b2361be21ce03269",
+          "explorerUrl": "https://testnet.bscscan.com/tx/0x093e15cb0e5f125833536a317b62281437c8a3486d468335b2361be21ce03269",
+          "blockNumber": 149145086
+        },
+        {
+          "kind": "identity-uri",
+          "status": "confirmed",
+          "txHash": "0xddffd6679eebe081c29cf663ce3a83fc5f2b910004b1ed07f12d81995f27c46e",
+          "explorerUrl": "https://testnet.bscscan.com/tx/0xddffd6679eebe081c29cf663ce3a83fc5f2b910004b1ed07f12d81995f27c46e",
+          "blockNumber": 149145123
+        }
+      ],
+      "decisions": {
+        "MIXNET": 28,
+        "CLEARNET_EXCEPTION": 14,
+        "DENY": 0
+      }
+    },
+    {
+      "network": "bsc-mainnet",
+      "chainId": 56,
+      "agentId": "425261",
+      "agentRegistry": "eip155:56:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "owner": "0x3Ad89C454825Da12c5AF4654Ea7a52194AF0b669",
+      "tokenURIMatches": true,
+      "agentURIBytes": 1429,
+      "txs": [
+        {
+          "kind": "identity-register",
+          "status": "confirmed",
+          "txHash": "0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf",
+          "explorerUrl": "https://bscscan.com/tx/0x6761e30d3ff3b3eb6e2746eee81648c6726b53892306c1323c3b75358de409bf",
+          "blockNumber": 140034407
+        },
+        {
+          "kind": "identity-uri",
+          "status": "confirmed",
+          "txHash": "0xff280be991b7a888494c749f91733714a3d699a3355f5615a9ed0a9391942131",
+          "explorerUrl": "https://bscscan.com/tx/0xff280be991b7a888494c749f91733714a3d699a3355f5615a9ed0a9391942131",
+          "blockNumber": 140034469
+        }
+      ],
+      "decisions": {
+        "MIXNET": 30,
+        "CLEARNET_EXCEPTION": 16,
+        "DENY": 0
+      }
+    }
+  ],
   "settings": {
     "tunnel": {
       "preferredGateway": "EvZ7Ud7QV6fkdxo62AE6wXUGajsRP2yk7bZtEPA4VSmi",
