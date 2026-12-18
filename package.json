@@ -1,6 +1,7 @@
 {
   "name": "ripyu",
   "version": "0.0.1",
+  "license": "MIT",
   "private": true,
   "description": "BNB Chain payout agent whose every network request goes through the Nym mixnet, with a fail-closed egress guard.",
   "type": "module",
