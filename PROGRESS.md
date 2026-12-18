@@ -8,7 +8,53 @@
 | 3. Payout agent on BSC testnet | **PASSED** 2026-12-17: 4/4 payouts confirmed (3 BNB + 1 WBNB), 0 undeclared flows, all ledgers verify (`report/payouts.json`, `report/observed-flows-agent.json`) |
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
 | 5. Dashboard | **PASSED** 2026-12-18: bypass suite and payout dry run from the dashboard through the real mixnet; 84/84 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
-| 6–7 | next: Phase 6 stretch goals |
+| 6. Stretch | **In progress.** ERC-8004 identity: built and tested (91/91); registry verified from the official repo and on-chain; awaiting the live run on the developer's machine. Docker kill switch and mainnet payout: not started |
+| 7. Docs | not started |
+
+## Phase 6: Stretch goals
+
+### ERC-8004 agent identity (`npm run identity`, `npm run identity:dry`)
+**Registry, verified before use (rule 1):**
+- Source: the official reference-contracts repo, github.com/erc-8004/erc-8004-contracts, README section
+  "BSC Testnet": IdentityRegistry `0x8004A818BFB912233c491871b3d84c89A494BD9e`. ABI from its `abis/IdentityRegistry.json`;
+  registration-file format from its `ERC8004SPEC.md`.
+- On-chain, 2026-12-18 (BSC testnet, chain id 97): EIP-1967 proxy (130 bytes of code, implementation
+  `0x7274e874ca62410a93bd8bf61c69d8045e399c02`), `name()` = "AgentIdentity", `symbol()` = "AGENT",
+  `getVersion()` = "2.0.0", `eip712Domain()` = ("ERC8004IdentityRegistry", "1", 97, the registry itself),
+  `supportsInterface(0x80ac58cd)` = true; agentIds up to about 3317 already registered. Simulated `register()`
+  from the agent: next agentId 3318, 108,899 gas.
+- The agent re-checks all of this through the mixnet on every run (`registry.verify`) and stops if anything differs.
+
+**What it does:**
+1. Same start as the payout agent: guard enforcing (profile `agent`), tunnel, exit-IP check, chain id 97.
+2. Recovers any unresolved journaled transaction first (same journal as the payouts, so nonces never collide).
+3. `register()` once, through the same write-ahead Sender as payouts (signed and journaled before the
+   broadcast, never aborted, lookup before any rebroadcast of the same bytes). The agentId is read from the
+   receipt's `Registered` event (this registry, this owner only) and journaled.
+4. Checks `ownerOf(agentId)` is the agent, then sets `agentURI` with `setAgentURI` to the registration file as a
+   base64 `data:` URI (the spec's fully on-chain form; nothing hosted, nothing fetched): type
+   `https://eips.ethereum.org/EIPS/eip-8004#registration-v1`, name, description, an inline SVG image, empty
+   `services`, `x402Support: false`, `active: true`, `registrations: [{ agentId, agentRegistry: "eip155:97:0x8004A818…" }]`.
+   About 1429 bytes.
+5. Reads `tokenURI` back and compares it with the file; reads `getAgentWallet`. Writes `report/identity.json`.
+6. Re-running sends nothing if the on-chain file already matches `ripyu.identity.json`.
+- `ripyu.identity.json` is the public profile. It is published on-chain, so it holds nothing private; `services` is
+  empty on purpose (adding a public endpoint such as the repo URL is the developer's choice).
+- Dry run: simulates `register()` (predicted agentId), signs it, sends and journals nothing.
+- The dashboard shows the identity (agentId, registry, owner, both transactions) once `report/identity.json` exists.
+- Gas: `register()` ~109k; the URI ~1.2M at most. At 0.1 gwei that is about 0.00013 tBNB; the budget check
+  requires 2.5M gas worth of balance first.
+
+**Tests (8 new, 91/91 total):** spec shape and data-URI round trip; profile validation; agentId parsing ignores
+other contracts and other owners; CLI dry run; full register + setAgentURI + read-back against an in-memory
+registry; an impostor contract is refused before anything is signed; mainnet flags refused.
+
+**Bug found and fixed:** the step logger let a result field called `name` overwrite the step's own name. The
+WBNB check in the committed Phase 3/5 payout run files therefore shows as `"name": "Wrapped BNB"` instead of
+`wbnb.verify` (the check itself ran and passed). Those evidence files are left as they were; new runs name it correctly.
+
+### Live run (to do on the developer's machine)
+`npm run identity:dry`, then `npm run identity`, then `npm run verify-ledger`; commit `ledger/`, `report/`, `state/`.
 
 ## Phase 5: Dashboard (`npm run dashboard`)
 

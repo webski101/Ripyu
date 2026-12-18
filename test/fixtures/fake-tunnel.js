@@ -1,5 +1,6 @@
 // Fake tunnel for agent integration tests: mixFetch serves an in-memory BSC testnet, no network.
-import { encodeFunctionResult, decodeFunctionData, parseAbi } from 'viem';
+import { encodeFunctionResult, decodeFunctionData, parseAbi, parseTransaction, encodeEventTopics, encodeAbiParameters, keccak256, getAddress, recoverTransactionAddress } from 'viem';
+import { IDENTITY_ABI } from '../../src/chain/identity.js';
 import { FakeChain } from '../fakechain.js';
 import { AGGREGATOR_ABI } from '../../src/chain/price.js';
 import { BSC_TESTNET } from '../../src/config.js';
@@ -31,6 +32,63 @@ chain.handle = (method, params) => {
     }
   }
   return base(method, params);
+};
+
+// ERC-8004 Identity Registry, in memory: agentIds start after the ~3300 already on testnet.
+const REG = BSC_TESTNET.identityRegistry.address.toLowerCase();
+const identity = { next: 3318n, owners: new Map(), uris: new Map(), pendingRegister: new Map(), pendingUri: new Map() };
+const before = chain.handle;
+chain.handle = (method, params) => {
+  if (method === 'eth_call' && params[0].to?.toLowerCase() === REG) {
+    if (scenario === 'registry-impostor') return encodeFunctionResult({ abi: IDENTITY_ABI, functionName: 'name', result: 'NotIt' });
+    const { functionName, args } = decodeFunctionData({ abi: IDENTITY_ABI, data: params[0].data });
+    const r = (result) => encodeFunctionResult({ abi: IDENTITY_ABI, functionName, result });
+    switch (functionName) {
+      case 'name': return r('AgentIdentity');
+      case 'symbol': return r('AGENT');
+      case 'getVersion': return r('2.0.0');
+      case 'supportsInterface': return r(args[0] === '0x80ac58cd');
+      case 'eip712Domain': return r(['0x0f', 'ERC8004IdentityRegistry', '1', 97n, getAddress(REG), `0x${'0'.repeat(64)}`, []]);
+      case 'register': return r(identity.next);
+      case 'ownerOf': if (!identity.owners.has(args[0])) return { error: { code: 3, message: 'execution reverted' } }; return r(identity.owners.get(args[0]));
+      case 'tokenURI': return r(identity.uris.get(args[0]) ?? '');
+      case 'getAgentWallet': return r(identity.owners.get(args[0]) ?? getAddress(`0x${'0'.repeat(40)}`));
+      default: throw new Error(`fake registry: ${functionName}`);
+    }
+  }
+  if (method === 'eth_sendRawTransaction') {
+    const tx = parseTransaction(params[0]);
+    if (tx.to?.toLowerCase() === REG) {
+      const hash = keccak256(params[0]);
+      const { functionName, args } = decodeFunctionData({ abi: IDENTITY_ABI, data: tx.data });
+      if (functionName === 'register') identity.pendingRegister.set(hash, params[0]);
+      if (functionName === 'setAgentURI') identity.pendingUri.set(hash, args);
+    }
+  }
+  const out = before(method, params);
+  if (method === 'eth_getTransactionReceipt' && out) {
+    const h = params[0];
+    if (identity.pendingRegister.has(h)) {
+      return (async () => {
+        const owner = await recoverTransactionAddress({ serializedTransaction: identity.pendingRegister.get(h) });
+        const id = identity.next;
+        identity.next += 1n;
+        identity.owners.set(id, owner);
+        identity.pendingRegister.delete(h);
+        identity.registeredReceipt = { ...out, logs: [{ address: getAddress(REG), topics: encodeEventTopics({ abi: IDENTITY_ABI, eventName: 'Registered', args: { agentId: id, owner } }), data: encodeAbiParameters([{ type: 'string' }], ['']) }] };
+        identity.receipts ??= new Map();
+        identity.receipts.set(h, identity.registeredReceipt);
+        return identity.registeredReceipt;
+      })();
+    }
+    if (identity.receipts?.has(h)) return identity.receipts.get(h);
+    if (identity.pendingUri.has(h)) {
+      const [id, uri] = identity.pendingUri.get(h);
+      identity.uris.set(id, uri);
+      identity.pendingUri.delete(h);
+    }
+  }
+  return out;
 };
 const rpcFetch = chain.fetchFn();
 

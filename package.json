@@ -16,6 +16,8 @@
     "agent": "node --import ./src/guard/register.js src/agent/run.js --ripyu-guard=enforce --ripyu-profile=agent --ripyu-ledger=ledger/agent.jsonl",
     "agent:dry": "node --import ./src/guard/register.js src/agent/run.js --dry-run --ripyu-guard=enforce --ripyu-profile=agent --ripyu-ledger=ledger/agent-dry.jsonl",
     "agent:flows": "node scripts/observed-flows.js ledger/agent.jsonl report/observed-flows-agent.json",
+    "identity": "node --import ./src/guard/register.js src/agent/identity.js --ripyu-guard=enforce --ripyu-profile=agent --ripyu-ledger=ledger/identity.jsonl",
+    "identity:dry": "node --import ./src/guard/register.js src/agent/identity.js --dry-run --ripyu-guard=enforce --ripyu-profile=agent --ripyu-ledger=ledger/identity-dry.jsonl",
     "report": "npm run report:measure && npm run report:build",
     "report:measure": "node --import ./src/guard/register.js scripts/report-measure.js --ripyu-guard=enforce --ripyu-profile=report --ripyu-ledger=ledger/report.jsonl",
     "report:build": "node scripts/report-build.js",

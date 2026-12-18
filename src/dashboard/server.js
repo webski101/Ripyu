@@ -171,6 +171,13 @@ function flows() {
   };
 }
 
+/** The agent's ERC-8004 identity, from the last `npm run identity` (report/identity.json). */
+function identitySummary() {
+  const i = readJson('report/identity.json');
+  if (!i || !i.agentId) return null;
+  return { agentId: i.agentId, agentRegistry: i.agentRegistry, registry: i.registry, owner: i.owner, onChain: i.onChain ?? null, agentURIBytes: i.agentURIBytes ?? null, name: i.file?.name ?? null, history: (i.history ?? []).map(({ kind, status, txHash, explorerUrl, blockNumber }) => ({ kind, status, txHash, explorerUrl, blockNumber })), finishedAt: i.finishedAt };
+}
+
 function report() {
   const r = readJson('report/report.json');
   if (!r) return null;
@@ -178,7 +185,7 @@ function report() {
     appFlows: r.flows && { undeclared: r.flows.undeclared, appDenied: r.flows.appDenied, appLedgers: (r.flows.ledgers ?? []).filter((l) => l.file.startsWith('ledger/') && !/^ledger\/leaks/.test(l.file)).length },
      latency: r.latency && { n: r.latency.n, warmup: r.latency.warmup, flows: r.latency.flows.map((f) => ({ flow: f.flow, mixnet: f.mixnet, direct: f.direct, p50OverheadMs: f.p50OverheadMs, p50Ratio: f.p50Ratio })) }, tunnelSetup: r.tunnelSetup, exitHistory: (r.exitHistory ?? []).map(({ run, exitIp }) => ({ run, exitIp })),
     bypass: r.bypass && { required: r.bypass.required, blockedAndLogged: r.bypass.blockedAndLogged, controlLeaked: r.bypass.controlLeaked, attempts: r.bypass.attempts.map(({ n, id, title, layer, enforce, control }) => ({ n, id, title, layer, enforce, control })) },
-    payouts: readJson('report/payouts.json'), settings: r.settings, versions: r.versions };
+    identity: identitySummary(), payouts: readJson('report/payouts.json'), settings: r.settings, versions: r.versions };
 }
 
 // ---------- http ----------

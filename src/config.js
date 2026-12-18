@@ -19,6 +19,12 @@ export const BSC_TESTNET = Object.freeze({
     // A WBNB payout wraps tBNB 1:1 (deposit), then transfers it: no swap, no price impact.
     WBNB: Object.freeze({ address: '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', name: 'Wrapped BNB', symbol: 'WBNB', decimals: 18, wrapsNative: true }),
   }),
+  // ERC-8004 Identity Registry. Source: github.com/erc-8004/erc-8004-contracts README, "BSC Testnet"
+  // (the official reference-contracts repo; ABI from its abis/IdentityRegistry.json).
+  // Checked on-chain 2026-12-18: an EIP-1967 proxy (130 bytes of code), name() = "AgentIdentity",
+  // symbol() = "AGENT", getVersion() = "2.0.0", eip712Domain() = ("ERC8004IdentityRegistry", "1", 97, itself),
+  // supportsInterface(ERC-721) = true, about 3300 agents registered.
+  identityRegistry: Object.freeze({ address: '0x8004A818BFB912233c491871b3d84c89A494BD9e', name: 'AgentIdentity', symbol: 'AGENT', eip712Name: 'ERC8004IdentityRegistry', eip712Version: '1' }),
 });
 
 export const NYM = Object.freeze({

@@ -21,6 +21,7 @@ import { Sender } from '../chain/payout.js';
 import { Journal, utcDay } from './journal.js';
 import { validatePolicy, validatePayees, planPayouts, usdToWei, readJson } from './policy.js';
 import { loadDotEnv } from '../util/env.js';
+import { exitIpCheck } from './exit-ip.js';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -70,7 +71,7 @@ async function step(name, fn) {
   const t0 = performance.now();
   try {
     const result = await fn();
-    run.steps.push({ name, ok: true, ms: ms(t0), ...(result && typeof result === 'object' ? result : {}) });
+    run.steps.push({ ...(result && typeof result === 'object' ? result : {}), name, ok: true, ms: ms(t0) }); // the step name wins over a result field called name
     log(`[ok]   ${name}${result ? ` ${JSON.stringify(result, (_, v) => (typeof v === 'bigint' ? v.toString() : v))}` : ''}`);
     return result;
   } catch (e) {
@@ -84,22 +85,7 @@ let rpc;
 let exitCode = 0;
 try {
   await step('tunnel.setup', () => startTunnel());
-  await step('mixnet.exit-ip', async () => {
-    // A read-only echo, so one retry is safe. A first failure is kept in the result, not hidden.
-    const failures = [];
-    for (let attempt = 1; ; attempt += 1) {
-      try {
-        const res = await mixFetch(ECHO.ipify, { signal: AbortSignal.timeout(90_000) });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const exitIp = (await res.json()).ip; // the mixnet exit's IP: shown in full, it is not ours
-        return failures.length ? { exitIp, attempts: attempt, failures } : { exitIp };
-      } catch (e) {
-        failures.push(`${e.name}: ${e.message}`);
-        if (attempt >= 2) throw e;
-        log(`[retry] mixnet.exit-ip: attempt ${attempt} failed (${e.name}: ${e.message}); trying once more`);
-      }
-    }
-  });
+  await step('mixnet.exit-ip', () => exitIpCheck(mixFetch, ECHO.ipify, log));
 
   const fetchFn = breakerFetch(mixFetch, breaker);
   rpc = createRpc({ url: NET.rpc, fetchFn });

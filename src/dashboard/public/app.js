@@ -395,6 +395,25 @@ function renderPayouts(r) {
   $('payouts-meta').textContent = `${p.confirmed} confirmed payouts from agent ${shortAddr(p.agent)}, each priced from the BNB / USD feed and sent through the mixnet. Journal ${p.journal.file}: ${p.journal.entries} entries, hash chain ${p.journal.verified ? 'verified' : 'BROKEN'}.`;
 }
 
+function renderIdentity(r) {
+  const i = r.identity;
+  const box = $('identity');
+  if (!i) { box.hidden = true; return; }
+  box.hidden = false;
+  $('id-agent').textContent = `${i.name ?? 'agent'} #${i.agentId}`;
+  $('id-state').replaceChildren(i.onChain?.tokenURIMatches ? tag('ok-t', 'on-chain file verified') : tag('st-pending', 'not verified yet'));
+  const tx = (kind) => i.history.filter((t) => t.kind === kind && t.status === 'confirmed').at(-1);
+  const row = (k, ...v) => [h('dt', {}, k), h('dd', {}, ...v)];
+  const reg = tx('identity-register');
+  const uri = tx('identity-uri');
+  $('id-grid').replaceChildren(
+    ...row('Registry', h('span', { class: 'mono', title: i.agentRegistry }, i.agentRegistry)),
+    ...row('Owner', h('span', { class: 'mono', title: i.owner }, shortAddr(i.owner))),
+    ...row('Registration file', i.agentURIBytes ? `${i.agentURIBytes} bytes, stored on-chain as a data: URI` : '–'),
+    ...row('register()', reg ? txLink(reg.explorerUrl, reg.txHash) : '–'),
+    ...row('setAgentURI()', uri ? txLink(uri.explorerUrl, uri.txHash) : '–'));
+}
+
 function renderVersions(r) {
   const v = r.versions;
   if (!v) return;
@@ -413,6 +432,7 @@ async function loadReport() {
   renderBypass(r);
   renderLatency(r);
   renderPayouts(r);
+  renderIdentity(r);
   renderVersions(r);
 }
 

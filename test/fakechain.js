@@ -69,7 +69,7 @@ export class FakeChain {
   fetchFn() {
     return async (_url, init) => {
       const req = JSON.parse(init.body);
-      const out = this.handle(req.method, req.params);
+      const out = await this.handle(req.method, req.params);
       if (out && out.transport) throw new TypeError('fetch failed');
       if (out && out.hang) return new Promise(() => {});
       const body = out && out.error ? { jsonrpc: '2.0', id: req.id, error: out.error } : { jsonrpc: '2.0', id: req.id, result: out ?? null };

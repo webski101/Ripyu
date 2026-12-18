@@ -479,3 +479,11 @@ tbody tr:hover td { background: rgba(255, 255, 255, .02); }
   .bar.mix, .bar.dir, .sw { forced-color-adjust: none; }
 }
 .echo-c { display: inline-flex; align-items: center; gap: 6px; margin: 0 14px 6px 0; color: var(--ink2); }
+.id-card { margin-top: 14px; }
+.id-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.id-k { color: var(--gold); }
+.id-v { margin: 8px 0 0; font-size: 24px; font-weight: 650; }
+.id-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 22px; margin: 18px 0 0; font-size: 14px; }
+.id-grid dt { color: var(--ink3); }
+.id-grid dd { margin: 0; overflow-wrap: anywhere; }
+.id-grid a { min-height: 0; display: inline; }
