@@ -9,7 +9,7 @@
 | 4. `npm run report` | **PASSED** 2026-12-17: all 5 report checks PASSED (`docs/ROUTING_REPORT.md`, `report/report.json`, `report/measurements.json`) |
 | 5. Dashboard | **PASSED** 2026-12-18: bypass suite and payout dry run from the dashboard through the real mixnet; 84/84 tests pass; headless Chromium at 1440/700/400 px: 0 external requests, 0 page errors, no horizontal overflow |
 | 6. Stretch | **Mainnet PASSED** 2026-12-18: 2 payouts confirmed on BSC mainnet through the mixnet (BNB and WBNB, $0.20, cap $1), and Ripyu is ERC-8004 agent **#425261** on mainnet (**#3318** on testnet); all checked independently on-chain; routing report sections 6 and 7. One earlier mainnet attempt FAILED at the exit-IP check before any RPC request (nothing signed). Docker kill switch: not started |
-| 7. Docs | **In progress.** Website **live** at https://webski101.github.io/Ripyu/ (2026-12-18; published files byte-identical to the tested build); README and MIT license done. Threat model, demo script, X post: next |
+| 7. Docs | **In progress.** Website **live** at https://webski101.github.io/Ripyu/ (2026-12-18; published files byte-identical to the tested build); README and MIT license done. Threat model, demo script and X post written (`docs/`). Left: record the video, post on X, submit |
 
 ## Phase 7: Docs and website
 
@@ -33,6 +33,21 @@
 - `README.md`: mainnet transactions, the five checks with their figures (checked against `report/report.json`),
   how it works, what it hides and does not, known limits, quick start, repository map.
 - `LICENSE`: MIT, copyright "webski101" (the GitHub handle, so no personal name is published).
+
+### Threat model, demo script, X post
+- `docs/THREAT_MODEL.md`: ten adversaries (RPC node, ISP, entry gateway, exit, chain observers, dependency
+  code, bad prices and failing RPCs, overspend and double sends, key theft, evidence tampering), each with
+  what it sees, what Ripyu stops and what it does not. Every claim was checked against the code and the
+  committed evidence. Limits stated plainly:
+  - the entry gateway sees the IP;
+  - the bootstrap flows show that a Nym client runs;
+  - the guard is in-process and does not stop code that already runs inside it;
+  - ledger chain heads are not anchored externally.
+- `docs/DEMO_SCRIPT.md`: about 2:50 on the Amara (DAO operations) story. It has a recording checklist
+  (no `.env` and no `leaks:control` on camera) and every figure with its source file.
+- `docs/X_POST.md`: a 246-character post and an optional thread, each under 280 characters as X counts
+  them. Account handles and the hashtag are left for the developer to fill in from the hackathon page,
+  because they have not been checked.
 
 ## Phase 6: Stretch goals
 
