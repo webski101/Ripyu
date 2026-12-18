@@ -2,8 +2,16 @@
 
 ## The rendered video (2:55, 1080p30)
 
-The demo video was rendered from an HTML composition frame by frame, with on-screen captions and an
-original synthesized soundtrack. There is also a 1:31 cut for X, since standard X accounts allow at most
+The demo video was rendered from an HTML composition frame by frame, with on-screen captions, an AI
+narration and an original synthesized soundtrack. The music dips under the voice.
+
+The narration was made with the open-source Kokoro text-to-speech model (Apache-2.0), run locally through
+`kokoro-onnx` 0.6.1 with the `af_heart` voice:
+- `kokoro-v1.0.onnx`, SHA-256 `beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a`;
+- `voices-v1.0.bin`, SHA-256 `bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d`.
+
+Some words are respelled in the spoken text so they are pronounced right ("Rip-yoo", "Nim", "B N B",
+"E R C eighty oh four"). Every line ends before its caption does. There is also a 1:31 cut for X, since standard X accounts allow at most
 2:20 of video. Nothing on screen is mocked. Where each scene comes from:
 
 | Time | Scene | Source |
@@ -19,10 +27,10 @@ original synthesized soundtrack. There is also a 1:31 cut for X, since standard 
 | 2:36 | What it does not hide | `docs/THREAT_MODEL.md` |
 | 2:47 | Close | Links |
 
-### Voice-over (optional)
+### Voice-over lines
 
-The captions are the voice-over, word for word, so the video works with or without a voice. To record
-one, read each line when its caption appears:
+The narration follows the captions. To replace the AI voice with your own, read each line when its caption
+appears:
 
 | From | Line |
 |---|---|

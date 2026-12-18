@@ -70,6 +70,12 @@
 ### Demo video
 - Rendered from an HTML composition, frame by frame at 1080p30: 2:55 (`ripyu-demo.mp4`) and a 1:31 cut for X
   (`ripyu-teaser-x.mp4`; standard X accounts allow at most 2:20). The video files are not committed.
+- Narration: Kokoro text-to-speech (Apache-2.0) via `kokoro-onnx` 0.6.1, voice `af_heart`, run locally (model
+  files from the kokoro-onnx GitHub release; SHA-256 in `docs/DEMO_SCRIPT.md`).
+  - Pronunciation was checked from the generated phonemes, because no speech-recognition model was reachable;
+    five words were respelled (Ripyu, nonce, Poisson, mainnet, mixnet).
+  - All 18 lines fit their caption windows (two at 1.05× and 1.15× speed).
+  - While the voice speaks, the music is ducked 15.6 LU below it; final mix −16 LUFS, peak −1.5 dBFS.
 - Live footage, recorded 2026-12-18 in the cloud development environment:
   - The bypass suite with the guard enforcing (19:57 UTC): 13/13 blocked, extras 3/3, ledger verified, root `075c8e26…`.
   - `npm run verify:onchain` (new `scripts/verify-onchain.js`, 20:00 UTC): reads the 5 mainnet receipts and
