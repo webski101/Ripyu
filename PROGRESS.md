@@ -49,6 +49,20 @@
   them. Account handles and the hashtag are left for the developer to fill in from the hackathon page,
   because they have not been checked.
 
+### Verify workflow (judge-runnable check)
+- `.github/workflows/ci.yml` runs on every push, on Node 22 and 24, with no secrets and no network to Nym or BSC:
+  1. `npm ci`;
+  2. `npm test`;
+  3. `npm run verify-ledger`;
+  4. `report:build` and `site:build`, then `git diff -I'[Gg]enerated' --exit-code`, so the committed report and
+     website must be exactly what the committed evidence produces.
+- Actions pinned to commits: checkout v7.0.1, setup-node v7.2.0 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`
+  (a lightweight tag, checked with `git ls-remote`).
+- Rehearsed in a fresh clone with no `.env`: 104/104 tests, 14 ledgers OK, rebuilt report and site
+  identical except the timestamp line.
+- Negative check: changing one field (`port` 9001 to 9002) in one entry of `ledger/agent-mainnet.jsonl` made
+  `verify-ledger` print `line 3: hash mismatch (entry was edited)` and exit 1.
+
 ## Phase 6: Stretch goals
 
 ### BSC mainnet (`npm run agent:mainnet`, `npm run identity:mainnet`)

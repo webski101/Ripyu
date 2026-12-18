@@ -1,5 +1,7 @@
 # Ripyu
 
+[![Verify](https://github.com/webski101/Ripyu/actions/workflows/ci.yml/badge.svg)](https://github.com/webski101/Ripyu/actions/workflows/ci.yml)
+
 **Private payouts on BNB Chain, routed through the Nym mixnet.**
 
 Ripyu is a payout agent that never shows its network identity. Every request it makes (price reads,
@@ -10,6 +12,11 @@ network decision is written to a SHA-256 hash-chained ledger that anyone can re-
 Built for the BNB Chain Privacy Hackathon, Nym track ("Network Privacy for Wallets, Apps and Agents").
 
 **Website:** https://webski101.github.io/Ripyu/ · **Routing report:** [docs/ROUTING_REPORT.md](docs/ROUTING_REPORT.md) · **Build log:** [PROGRESS.md](PROGRESS.md)
+
+**Verified on every push** ([`ci.yml`](.github/workflows/ci.yml)), with no keys and no network:
+- all tests;
+- every committed ledger and journal hash chain, recomputed (one edited entry fails the build);
+- the routing report and website, rebuilt from the evidence and compared with the committed copies.
 
 ---
 
