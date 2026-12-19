@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1000px;height:1000px;overflow:hidden;background:#07090f}
+</style></head><body>
+<svg id="a" width="1000" height="1000" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="46%" r="70%">
+    <stop offset="0" stop-color="#121826"/><stop offset=".55" stop-color="#0a0d15"/><stop offset="1" stop-color="#06080d"/>
+  </radialGradient>
+  <radialGradient id="gGold" cx="30%" cy="22%" r="55%"><stop offset="0" stop-color="#f0b90b" stop-opacity=".22"/><stop offset="1" stop-color="#f0b90b" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gMix" cx="74%" cy="80%" r="55%"><stop offset="0" stop-color="#3ee0b0" stop-opacity=".16"/><stop offset="1" stop-color="#3ee0b0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hexStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd34d"/><stop offset=".55" stop-color="#f0b90b"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+  <linearGradient id="route" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3ee0b0"/><stop offset="1" stop-color="#7ff0cf"/></linearGradient>
+  <linearGradient id="hexFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151c2a"/><stop offset="1" stop-color="#0c1018"/></linearGradient>
+  <filter id="glowG" x="-100%" y="-100%" width="300%" height="300%" filterUnits="objectBoundingBox"><feGaussianBlur stdDeviation="0.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="glowM" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="0.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="1.5"/></pattern>
+  <radialGradient id="gridMask" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <mask id="m"><rect width="1000" height="1000" fill="url(#gridMask)"/></mask>
+</defs>
+<rect width="1000" height="1000" fill="url(#bg)"/>
+<rect width="1000" height="1000" fill="url(#grid)" mask="url(#m)"/>
+<rect width="1000" height="1000" fill="url(#gGold)"/>
+<rect width="1000" height="1000" fill="url(#gMix)"/>
+<!-- mark: site symbol (viewBox 32) scaled x18.75 around centre -->
+<g transform="translate(500 500) scale(23) translate(-16 -16)">
+  <path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25Z" fill="none" stroke="#f0b90b" stroke-opacity=".55" stroke-width="2.1" stroke-linejoin="round" filter="url(#glowG)"/>
+  <path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25Z" fill="url(#hexFill)" stroke="url(#hexStroke)" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M9.5 19.5 13.5 12l5 8 4-7.5" fill="none" stroke="url(#route)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowM)"/>
+  <circle cx="9.5" cy="19.5" r="2.05" fill="#3ee0b0"/>
+  <circle cx="22.5" cy="12.5" r="2.05" fill="#7ff0cf"/>
+</g>
+</svg></body></html>

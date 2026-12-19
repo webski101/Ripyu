@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO = 'https://github.com/webski101/Ripyu';
+// Where GitHub Pages serves the site. Link-preview crawlers (X, Telegram, Discord) need absolute image URLs.
+export const SITE_URL = 'https://webski101.github.io/Ripyu/';
+export const BRAND_FILES = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'og.png'];
 const blob = (p) => `${REPO}/blob/HEAD/${p}`;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -81,6 +84,24 @@ export function buildSite() {
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Ripyu: a BNB Chain payout agent whose every request goes through the Nym mixnet, with a fail-closed guard and a hash-chained ledger. Live on BSC mainnet.">
 <title>Ripyu · private payouts on BNB Chain over the Nym mixnet</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#07090f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ripyu">
+<meta property="og:title" content="Ripyu · private payouts on BNB Chain over the Nym mixnet">
+<meta property="og:description" content="Every request goes through the Nym mixnet. A fail-closed guard blocks anything that would skip it. Live on BSC mainnet, 13/13 bypass attempts blocked.">
+<meta property="og:url" content="${SITE_URL}">
+<meta property="og:image" content="${SITE_URL}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ripyu: private payouts on BNB Chain, routed through the Nym mixnet">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ripyu · private payouts on BNB Chain over the Nym mixnet">
+<meta name="twitter:description" content="Every request goes through the Nym mixnet. A fail-closed guard blocks anything that would skip it. Live on BSC mainnet.">
+<meta name="twitter:image" content="${SITE_URL}og.png">
+<meta name="twitter:image:alt" content="Ripyu: private payouts on BNB Chain, routed through the Nym mixnet">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -324,6 +345,8 @@ export function writeSite(dir = path.join(ROOT, 'site')) {
   fs.writeFileSync(path.join(dir, 'base.css'), base);
   fs.writeFileSync(path.join(dir, 'site.css'), SITE_CSS);
   for (const f of fs.readdirSync(path.join(ROOT, 'src/dashboard/public/fonts'))) fs.copyFileSync(path.join(ROOT, 'src/dashboard/public/fonts', f), path.join(dir, 'fonts', f));
+  // Icons and the link-preview card, rendered once from assets/brand/ and committed (no build step here).
+  for (const f of BRAND_FILES) fs.copyFileSync(path.join(ROOT, 'assets/brand', f), path.join(dir, f));
   // GitHub Pages: serve files as they are (no Jekyll processing).
   fs.writeFileSync(path.join(dir, '.nojekyll'), '');
   return dir;
@@ -331,5 +354,5 @@ export function writeSite(dir = path.join(ROOT, 'site')) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = writeSite();
-  console.log(`wrote ${path.relative(ROOT, dir)}/ (index.html, base.css, site.css, fonts/)`);
+  console.log(`wrote ${path.relative(ROOT, dir)}/ (index.html, base.css, site.css, fonts/, ${BRAND_FILES.join(', ')})`);
 }

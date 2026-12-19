@@ -86,6 +86,17 @@
 - Fix found while making it: `docs/THREAT_MODEL.md` gave the dry run's worst case ($0.264765) as the live
   run's. The live payout run's worst case was $0.264661 (`report/agent-run-mainnet.json`). Corrected.
 
+### Favicon and link preview
+- Added after outside feedback that the site had no favicon. `assets/brand/` holds the source: `favicon.svg`
+  (the hex mark) plus HTML layouts for the PNGs. `assets/brand/render.cjs` renders them once with Playwright
+  (a development tool, not a project dependency). The PNGs are committed, so the site still has no build step.
+- The site now has an SVG favicon, a 32 px PNG fallback, an apple-touch-icon, a theme colour, and
+  Open Graph / Twitter Card tags with a 1200×630 `og.png`. The CSP is unchanged.
+- Crawlers need absolute image URLs, so those meta tags use `https://webski101.github.io/Ripyu/`. A test
+  checks that every absolute URL in them points to that address and that `og.png` really is 1200×630.
+- The local dashboard serves the same `favicon.svg` (one file, from `assets/brand/`); a test compares the bytes.
+- `npm test`: 106/106 (two new tests).
+
 ## Phase 6: Stretch goals
 
 ### BSC mainnet (`npm run agent:mainnet`, `npm run identity:mainnet`)

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Inter";src:url("../../src/dashboard/public/fonts/inter.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url("../../src/dashboard/public/fonts/jetbrains-mono.woff2") format("woff2")}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#07090f;font-family:Inter,sans-serif;color:#eef1f7;-webkit-font-smoothing:antialiased}
+.bg{position:absolute;inset:0;background:
+ radial-gradient(circle at 18% 8%,rgba(240,185,11,.17),transparent 45%),
+ radial-gradient(circle at 88% 92%,rgba(62,224,176,.14),transparent 45%),
+ linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/50px 50px,
+ linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/50px 50px,#07090f}
+.t{position:absolute;left:80px;top:92px;width:700px}
+.k{font-family:"JetBrains Mono",monospace;font-size:19px;letter-spacing:.14em;color:#f0b90b;text-transform:uppercase}
+.w{font-size:118px;font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:18px}
+.s{font-size:38px;font-weight:600;letter-spacing:-.02em;color:#a9b1c3;margin-top:22px;line-height:1.25}
+.s em{font-style:normal;background:linear-gradient(90deg,#ffd34d,#3ee0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{position:absolute;left:80px;bottom:70px;display:flex;gap:14px}
+.c{padding:12px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(15,20,30,.9);font-size:21px;color:#a9b1c3;display:flex;align-items:center;gap:10px}
+.c b{color:#eef1f7;font-weight:700}
+.c i{width:10px;height:10px;border-radius:50%;background:#3ee0b0;box-shadow:0 0 12px #3ee0b0;display:block}
+.c.g i{background:#f0b90b;box-shadow:0 0 12px #f0b90b}
+.mark{position:absolute;right:86px;top:110px;width:330px;height:330px;filter:drop-shadow(0 0 30px rgba(240,185,11,.28))}
+</style></head><body><div class="bg"></div>
+<div class="t">
+  <div class="k">Nym mixnet · BNB Chain · open source</div>
+  <div class="w">Ripyu</div>
+  <div class="s">Private payouts on BNB Chain,<br><em>routed through the Nym mixnet.</em></div>
+</div>
+<svg class="mark" viewBox="0 0 32 32"><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25Z" fill="#111725" stroke="#f0b90b" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 19.5 13.5 12l5 8 4-7.5" fill="none" stroke="#3ee0b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.6" fill="#3ee0b0"/><circle cx="22.5" cy="12.5" r="1.6" fill="#7ff0cf"/></svg>
+<div class="chips">
+  <div class="c g"><i></i><b>Live</b> on BSC mainnet</div>
+  <div class="c"><i></i><b>13/13</b> bypass attempts blocked</div>
+  <div class="c"><i></i>ERC-8004 agent <b>#425261</b></div>
+</div>
+</body></html>

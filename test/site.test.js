@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildSite, writeSite, REPO } from '../scripts/site-build.js';
+import { buildSite, writeSite, REPO, SITE_URL, BRAND_FILES } from '../scripts/site-build.js';
 
 const html = buildSite();
 const report = JSON.parse(fs.readFileSync(new URL('../report/report.json', import.meta.url), 'utf8'));
@@ -36,6 +36,19 @@ test('site: figures come from the report, and the only full IPs are mixnet exits
 
 test('site: writeSite produces the page, styles with relative font URLs, fonts and .nojekyll', () => {
   const dir = writeSite(fs.mkdtempSync(path.join(os.tmpdir(), 'ripyu-site-')));
-  for (const f of ['index.html', 'base.css', 'site.css', '.nojekyll', 'fonts/inter.woff2', 'fonts/jetbrains-mono.woff2', 'fonts/Inter-OFL.txt']) assert.ok(fs.existsSync(path.join(dir, f)), f);
+  for (const f of ['index.html', 'base.css', 'site.css', '.nojekyll', 'fonts/inter.woff2', 'fonts/jetbrains-mono.woff2', 'fonts/Inter-OFL.txt', ...BRAND_FILES]) assert.ok(fs.existsSync(path.join(dir, f)), f);
   assert.doesNotMatch(fs.readFileSync(path.join(dir, 'base.css'), 'utf8'), /url\("\//);
+});
+
+test('site: favicons are local files, and the link preview points only at the site itself', () => {
+  assert.match(html, /<link rel="icon" href="favicon\.svg" type="image\/svg\+xml">/);
+  assert.match(html, /<link rel="apple-touch-icon" href="apple-touch-icon\.png">/);
+  assert.equal(SITE_URL, 'https://webski101.github.io/Ripyu/');
+  // Crawlers need absolute URLs here; every one of them must be this site's own address.
+  const absolute = [...html.matchAll(/<meta (?:property|name)="(?:og|twitter):[a-z:]+" content="(https?:[^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(absolute.sort(), [SITE_URL, `${SITE_URL}og.png`, `${SITE_URL}og.png`].sort());
+  for (const f of BRAND_FILES) assert.ok(fs.existsSync(new URL(`../assets/brand/${f}`, import.meta.url)), f);
+  // og.png really is the 1200x630 card the tags announce (PNG IHDR width/height).
+  const png = fs.readFileSync(new URL('../assets/brand/og.png', import.meta.url));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });

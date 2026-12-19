@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Inter";src:url("../../src/dashboard/public/fonts/inter.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url("../../src/dashboard/public/fonts/jetbrains-mono.woff2") format("woff2")}
+html,body{margin:0;width:1500px;height:500px;overflow:hidden;background:#07090f;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.t{position:absolute;left:400px;top:104px;color:#eef1f7}
+.k{font-family:"JetBrains Mono",monospace;font-size:17px;letter-spacing:.14em;color:#f0b90b;text-transform:uppercase}
+.k span{color:#3ee0b0}
+.w{font-size:96px;font-weight:800;letter-spacing:-.045em;margin-top:6px;line-height:1.05}
+.s{font-size:30px;font-weight:600;letter-spacing:-.015em;color:#a9b1c3;margin-top:12px;line-height:1.3}
+.s em{font-style:normal;background:linear-gradient(90deg,#ffd34d,#3ee0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style></head><body>
+<svg width="1500" height="500" style="position:absolute;inset:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="g1" cx="22%" cy="10%" r="45%"><stop offset="0" stop-color="#f0b90b" stop-opacity=".16"/><stop offset="1" stop-color="#f0b90b" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g2" cx="85%" cy="90%" r="45%"><stop offset="0" stop-color="#3ee0b0" stop-opacity=".13"/><stop offset="1" stop-color="#3ee0b0" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#fff" stroke-opacity=".04" stroke-width="1"/></pattern>
+  <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1500" height="500" fill="#07090f"/><rect width="1500" height="500" fill="url(#grid)"/>
+<rect width="1500" height="500" fill="url(#g1)"/><rect width="1500" height="500" fill="url(#g2)"/>
+<g id="net"></g>
+</svg>
+<div class="t">
+  <div class="k">Live on BSC mainnet <span>·</span> Nym mixnet <span>·</span> Open source</div>
+  <div class="w">Ripyu</div>
+  <div class="s">Private payouts on BNB Chain,<br><em>routed through the Nym mixnet.</em></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg', g=document.getElementById('net');
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);g.appendChild(e);return e};
+// small mixnet motif on the right: entry, 3 mix layers, exit
+const X=[1050,1140,1230,1320,1410], Y=[170,250,330];
+const layers=[[[X[0],250]],Y.map(y=>[X[1],y]),Y.map(y=>[X[2],y]),Y.map(y=>[X[3],y]),[[X[4],250]]];
+for(let i=0;i<4;i++)for(const a of layers[i])for(const b of layers[i+1])el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#fff','stroke-opacity':.06,'stroke-width':1.2});
+const path=[[X[0],250],[X[1],170],[X[2],330],[X[3],250],[X[4],250]];
+el('path',{d:path.map((p,i)=>(i?'L':'M')+p).join(' '),fill:'none',stroke:'#3ee0b0','stroke-width':3,'stroke-linejoin':'round',filter:'url(#gl)'});
+for(const L of layers)for(const p of L){const on=path.some(q=>q[0]===p[0]&&q[1]===p[1]);el('circle',{cx:p[0],cy:p[1],r:on?11:9,fill:'#0f141e',stroke:on?'#3ee0b0':'rgba(62,224,176,.35)','stroke-width':2.2})}
+// cover-traffic dots
+[[1095,210],[1185,290],[1275,200],[1185,210],[1365,290],[1275,300],[1095,290],[1365,210]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:3.5,fill:'#8390a6','fill-opacity':.7}));
+el('circle',{cx:X[2]-45,cy:250,r:6,fill:'#3ee0b0',filter:'url(#gl)'});
+</script>
+</body></html>

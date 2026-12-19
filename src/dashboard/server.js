@@ -195,6 +195,8 @@ const STATIC = {
   '/app.css': ['app.css', 'text/css; charset=utf-8'],
   '/fonts/inter.woff2': ['fonts/inter.woff2', 'font/woff2'],
   '/fonts/jetbrains-mono.woff2': ['fonts/jetbrains-mono.woff2', 'font/woff2'],
+  // The same icon the public site uses, kept in one place (assets/brand/).
+  '/favicon.svg': ['../../../assets/brand/favicon.svg', 'image/svg+xml'],
 };
 const SECURITY_HEADERS = {
   'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",

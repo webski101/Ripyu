@@ -50,6 +50,14 @@ test('fonts are bundled and served by this server (no font CDN)', async () => {
   assert.ok(!/url\((["']?)(https?:)?\/\//.test(css), 'no external url() in the stylesheet');
 });
 
+test('the favicon is served by this server, from the same file as the public site', async () => {
+  const res = await fetch(`${base}/favicon.svg`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('content-type'), 'image/svg+xml');
+  assert.equal(await res.text(), fs.readFileSync(path.join(ROOT, 'assets/brand/favicon.svg'), 'utf8'));
+  assert.ok((await (await fetch(`${base}/`)).text()).includes('<link rel="icon" href="/favicon.svg" type="image/svg+xml">'));
+});
+
 test('DNS rebinding and CSRF are refused', async () => {
   const t = await token();
   const port = new URL(base).port;
