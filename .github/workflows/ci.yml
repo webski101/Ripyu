@@ -34,9 +34,11 @@ jobs:
         run: npm test
       - name: Verify ledger and journal hash chains
         run: npm run verify-ledger
-      - name: Rebuild the routing report and website from the evidence
+      # The site is built from the committed report.json first, so it must match byte for byte. The report is
+      # rebuilt afterwards; only its build-time lines (date, Node version) may differ from the committed copy.
+      - name: Rebuild the website and the routing report from the evidence
         run: |
-          npm run report:build
           npm run site:build
+          npm run report:build
       - name: Rebuilt files match the committed ones (diff shown on failure)
         run: git diff -I'[Gg]enerated' -I'"nodeBuildingThisReport"' --exit-code

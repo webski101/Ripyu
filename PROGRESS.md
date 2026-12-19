@@ -96,6 +96,9 @@
   checks that every absolute URL in them points to that address and that `og.png` really is 1200×630.
 - The local dashboard serves the same `favicon.svg` (one file, from `assets/brand/`); a test compares the bytes.
 - `npm test`: 106/106 (two new tests).
+- The push exposed a date bug in the Verify workflow: it rebuilt `report.json` (which stamps today's date) before
+  the site, so from 2026-12-19 the site's "report rebuilt" line no longer matched. The workflow now builds the
+  site from the committed report first, then rebuilds the report.
 
 ## Phase 6: Stretch goals
 
