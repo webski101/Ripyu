@@ -77,3 +77,51 @@ Built for the BNB Chain Privacy Hackathon, Nym track.
 
 Before posting, tag the official Nym, BNB Chain and HackQuest accounts and add the hackathon's hashtag,
 as given on the hackathon page. They are not filled in here because the handles have not been checked.
+
+# Founder thread
+
+From the founder's personal account, in the first person. Quote-post the project's first post with post 1,
+so people can click through to the project's thread and video.
+
+**1/** (275 characters) — quote-post the Ripyu launch post
+```
+I built Ripyu solo for the BNB Chain Privacy Hackathon.
+
+The idea: an agent that pays people on BNB Chain should never leak where it's paying from.
+
+So every request it makes goes through the Nym mixnet, and anything that tries to skip it gets blocked. Live on mainnet today.
+```
+
+**2/** (250 characters)
+```
+What surprised me: hiding your IP is the easy part. Keeping it hidden is the hard part.
+
+One library that opens its own connection, one stray DNS lookup, and you've bypassed the mixnet with no error at all. Nym's own docs warn about this with ethers.
+```
+
+**3/** (242 characters)
+```
+So I built a guard that sits inside the process and checks every connection before it opens.
+
+Then I attacked it 13 different ways. Guard on: all 13 blocked. Guard off: all 13 leaked.
+
+That second number is what convinced me the test is real.
+```
+
+**4/** (226 characters)
+```
+One rule from day one: never fake a number.
+
+My first mainnet run failed before it signed anything. It's in the report, marked FAILED, not deleted.
+
+Privacy also has a cost: about 3x latency on reads. The report says that too.
+```
+
+**5/** (232 characters)
+```
+Everything is open source, and every claim can be checked: the ledgers, the CI, the transactions on-chain.
+
+If you build wallets or agents on BNB Chain and care about network privacy, I'd love your feedback.
+
+https://github.com/webski101/Ripyu
+```
